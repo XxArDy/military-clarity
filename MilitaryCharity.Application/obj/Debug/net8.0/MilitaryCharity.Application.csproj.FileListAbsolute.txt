@@ -1,0 +1,15 @@
+D:\ХНТУ\курсач\MilitaryCharity.Application\bin\Debug\net8.0\MilitaryCharity.Application.deps.json
+D:\ХНТУ\курсач\MilitaryCharity.Application\bin\Debug\net8.0\MilitaryCharity.Application.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application\bin\Debug\net8.0\MilitaryCharity.Application.pdb
+D:\ХНТУ\курсач\MilitaryCharity.Application\bin\Debug\net8.0\MilitaryCharity.Domain.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application\bin\Debug\net8.0\MilitaryCharity.Domain.pdb
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.csproj.AssemblyReference.cache
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.AssemblyInfoInputs.cache
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.AssemblyInfo.cs
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.csproj.CoreCompileInputs.cache
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\Military.FE45E01E.Up2Date
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\refint\MilitaryCharity.Application.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.pdb
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\ref\MilitaryCharity.Application.dll

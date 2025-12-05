@@ -1,0 +1,77 @@
+<section class="mx-auto flex max-w-6xl flex-col gap-10" role="main">
+  <div class="rounded-3xl bg-white/80 px-6 py-10 shadow-card ring-1 ring-slate-100 lg:px-10">
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-brand.navy/60" role="text">
+      {{ 'campaigns.subtitle' | translate }}
+    </p>
+    <div class="mt-4 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="font-display text-3xl text-brand.navy md:text-4xl" role="heading" aria-level="1">
+          {{ 'campaigns.title' | translate }}
+        </h1>
+        <p class="mt-2 max-w-2xl text-base text-slate-600">
+          {{ 'campaigns.description' | translate }}
+        </p>
+      </div>
+      <button 
+        *ngIf="authService.isCreator() || authService.isAdmin()"
+        (click)="router.navigate(['/my-campaigns'])"
+        class="rounded-2xl bg-brand.yellow px-6 py-3 text-sm font-semibold text-brand.navy shadow-lg shadow-yellow-200 transition hover:-translate-y-0.5 cursor-pointer"
+        [attr.aria-label]="'campaigns.primaryCta' | translate"
+      >
+        {{ 'campaigns.primaryCta' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading$ | async" class="text-center py-10">
+    <p class="text-slate-600 dark:text-slate-300">{{ 'campaigns.loading' | translate }}</p>
+  </div>
+  <div *ngIf="!(loading$ | async) && (campaigns$ | async)?.length === 0" class="text-center py-10">
+    <p class="text-slate-600 dark:text-slate-300">{{ 'campaigns.noCampaigns' | translate }}</p>
+  </div>
+  <div class="grid gap-6 md:grid-cols-2">
+    <app-campaign-card
+      *ngFor="let campaign of campaigns$ | async; trackBy: trackById"
+      [campaign]="campaign"
+      (viewCampaign)="viewCampaign($event)"
+      (donate)="donate($event)"
+    ></app-campaign-card>
+  </div>
+
+  <div *ngIf="totalPages > 1 && totalCount > pageSize" class="flex items-center justify-center gap-2 mt-8">
+    <button
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+      class="rounded-xl px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+      [attr.aria-label]="'campaigns.pagination.previous' | translate"
+    >
+      {{ 'campaigns.pagination.previous' | translate }}
+    </button>
+    <div class="flex gap-1">
+      <button
+        *ngFor="let page of [].constructor(totalPages); let i = index"
+        (click)="goToPage(i + 1)"
+        [class.bg-brand.navy]="currentPage === i + 1"
+        [class.]="currentPage === i + 1"
+        [class.text-slate-700]="currentPage !== i + 1"
+        class="rounded-xl px-4 py-2 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer"
+        [attr.aria-label]="('campaigns.pagination.page' | translate) + ' ' + (i + 1)"
+        [attr.aria-current]="currentPage === i + 1 ? 'page' : null"
+      >
+        {{ i + 1 }}
+      </button>
+    </div>
+    <button
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+      class="rounded-xl px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+      [attr.aria-label]="'campaigns.pagination.next' | translate"
+    >
+      {{ 'campaigns.pagination.next' | translate }}
+    </button>
+  </div>
+  <div *ngIf="totalPages > 1 && totalCount > pageSize" class="text-center text-sm text-slate-600 mt-2">
+    {{ 'campaigns.pagination.page' | translate }} {{ currentPage }} {{ 'campaigns.pagination.of' | translate }} {{ totalPages }} ({{ 'campaigns.pagination.total' | translate }} {{ totalCount }} {{ 'campaigns.pagination.campaigns' | translate }})
+  </div>
+</section>
+

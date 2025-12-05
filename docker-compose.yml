@@ -1,0 +1,56 @@
+name: military-charity
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: military_charity_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: military_charity
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - military-charity-network
+
+  api:
+    build:
+      context: .
+      dockerfile: MilitaryCharity.Api/Dockerfile
+    container_name: military_charity_api
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__Database=Host=postgres;Port=5432;Database=military_charity;Username=postgres;Password=postgres
+    ports:
+      - "5153:8080"
+    depends_on:
+      - postgres
+    networks:
+      - military-charity-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: military_charity_client
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - military-charity-network
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  military-charity-network:
+    driver: bridge
+

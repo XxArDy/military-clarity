@@ -1,0 +1,56 @@
+<!-- Full mode -->
+<div *ngIf="!compact" class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
+  <div class="mb-4 flex items-center justify-between text-sm font-semibold text-brand.navy">
+    <span>
+      {{ campaign.currentAmount | currency: campaign.currency:'symbol':'1.0-0' }}
+    </span>
+    <span>
+      {{ campaign.targetAmount | currency: campaign.currency:'symbol':'1.0-0' }}
+    </span>
+  </div>
+  <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
+    <div
+      class="h-full rounded-full bg-gradient-to-r from-sky-300 to-sky-500 transition-all duration-500"
+      [style.width.%]="getProgressBarWidth(campaign)"
+    ></div>
+  </div>
+  <div class="mt-4 flex items-center justify-center gap-4 text-sm text-slate-600">
+    <span>
+      {{ 'campaigns.progress.collected' | translate }} {{ getProgressPercentage() | number:'1.0-2' }}%
+    </span>
+    <span>•</span>
+    <span>
+      {{ (campaign.donationCount ?? 0) | number:'1.0-0' }} 
+      {{ (campaign.donationCount ?? 0) === 1 ? ('campaigns.progress.donor' | translate) : ('campaigns.progress.donors' | translate) }}
+    </span>
+  </div>
+  <div *ngIf="(campaign.totalWithdrawn ?? 0) > 0" class="mt-3 pt-3 border-t border-slate-200">
+    <div class="flex items-center justify-between text-sm">
+      <span class="text-slate-600">{{ 'campaigns.withdrawn' | translate }}:</span>
+      <span class="font-semibold text-red-600">
+        {{ campaign.totalWithdrawn | currency: campaign.currency:'symbol':'1.0-0' }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Compact mode for cards -->
+<div *ngIf="compact" class="space-y-2">
+  <div class="flex items-center justify-between text-sm font-semibold text-brand.navy">
+    <span>
+      {{ getCurrentAmount() | currency: campaign.currency:'symbol':'1.0-0' }}
+    </span>
+    <span>
+      {{ getTargetAmount() | currency: campaign.currency:'symbol':'1.0-0' }}
+    </span>
+  </div>
+  <div class="h-2 rounded-full bg-slate-200 overflow-hidden">
+    <div
+      class="h-2 rounded-full bg-gradient-to-r from-sky-300 to-sky-500 transition-all duration-500"
+      [style.width.%]="getProgressBarWidth(campaign)"
+    ></div>
+  </div>
+  <div class="text-center text-xs text-slate-500">
+    {{ 'campaigns.progressLabel' | translate:{ percent: getProgressPercentage() | number:'1.0-0' } }}
+  </div>
+</div>

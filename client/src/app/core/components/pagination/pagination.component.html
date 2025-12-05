@@ -1,0 +1,38 @@
+<div *ngIf="totalPages > 1" class="flex flex-col gap-2">
+  <div class="flex items-center justify-center gap-2">
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+      class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+    >
+      {{ 'pagination.previous' | translate }}
+    </button>
+    <div class="flex gap-1">
+      <button
+        *ngFor="let page of [].constructor(totalPages); let i = index"
+        type="button"
+        (click)="goToPage(i + 1)"
+        [class.bg-brand.navy]="currentPage === i + 1"
+        [class.text-white]="currentPage === i + 1"
+        [class.text-slate-700]="currentPage !== i + 1"
+        class="rounded-xl px-3 py-2 text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer"
+      >
+        {{ i + 1 }}
+      </button>
+    </div>
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+      class="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+    >
+      {{ 'pagination.next' | translate }}
+    </button>
+  </div>
+  <div *ngIf="showTotal && totalCount > 0" class="text-center text-sm text-slate-600">
+    {{ 'pagination.page' | translate }} {{ currentPage }} {{ 'pagination.of' | translate }} {{ totalPages }}
+    ({{ 'pagination.total' | translate }} {{ totalCount }})
+  </div>
+</div>
+

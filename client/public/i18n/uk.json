@@ -1,0 +1,292 @@
+{
+  "header": {
+    "title": "Фонд військової підтримки",
+    "tagline": "Прозорі збори • миттєві оновлення",
+    "nav": {
+      "campaigns": "Збори",
+      "progress": "Прогрес",
+      "myCampaigns": "Мої збори"
+    },
+    "login": "Увійти",
+    "logout": "Вийти",
+    "notifications": "Сповіщення",
+    "createCampaign": "Створити збір",
+    "adminPanel": "Адмін панель"
+  },
+  "auth": {
+    "login": "Вхід",
+    "register": "Реєстрація",
+    "email": "Електронна пошта",
+    "password": "Пароль",
+    "displayName": "Ім'я",
+    "displayNamePlaceholder": "Ваше ім'я",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "Введіть пароль",
+    "loginButton": "Увійти",
+    "registerButton": "Зареєструватися",
+    "loading": "Завантаження...",
+    "noAccount": "Немає акаунту?",
+    "hasAccount": "Вже є акаунт?",
+    "loginError": "Помилка входу",
+    "registerError": "Помилка реєстрації",
+    "errors": {
+      "userExists": "Користувач з цією поштою вже існує",
+      "invalidCredentials": "Невірна пошта або пароль",
+      "passwordTooShort": "Пароль має містити мінімум 6 символів",
+      "passwordRequiresDigit": "Пароль має містити хоча б одну цифру",
+      "passwordRequiresLower": "Пароль має містити хоча б одну малу літеру",
+      "passwordRequiresUpper": "Пароль має містити хоча б одну велику літеру",
+      "invalidEmail": "Невірний формат електронної пошти"
+    },
+    "success": {
+      "registered": "Реєстрація успішна! Ви увійшли в систему",
+      "loggedIn": "Вхід успішний!"
+    }
+  },
+  "campaigns": {
+    "subtitle": "АКТИВНІ ЗБОРИ",
+    "title": "Підтримайте фронт, який захищає нас",
+    "description": "Команди військових та волонтерів публікують перевірені запити. Усі пожертви миттєво фіксуються, а прогрес оновлюється в реальному часі через SignalR.",
+    "primaryCta": "Зробити внесок",
+    "secondaryCta": "Деталі кампанії",
+    "progressLabel": "Зібрано {{percent}}%",
+    "supporters": "{{count}} донорів",
+    "raffle": "Розіграш від {{amount}}",
+    "loading": "Завантаження зборів...",
+    "noCampaigns": "Збори не знайдено",
+    "notFound": "Збір не знайдено",
+    "view": "Переглянути",
+    "edit": "Редагувати",
+    "editModal": {
+      "title": "Редагувати збір",
+      "subtitle": "Оновіть інформацію про збір",
+      "submitButton": "Оновити збір",
+      "error": "Помилка оновлення збору"
+    },
+    "close": "Закрити збір",
+    "closeConfirm": "Ви впевнені, що хочете закрити цей збір?",
+    "donate": "Пожертвувати",
+    "progress": {
+      "collected": "Зібрано",
+      "donor": "донор",
+      "donors": "донорів"
+    },
+    "raffle": {
+      "title": "Розіграші",
+      "description": "Донати від {{amount}} дають право на участь у розіграші",
+      "minimumAmount": "Мінімум: {{amount}}"
+    },
+    "myCampaigns": {
+      "title": "Мої збори",
+      "description": "Керуйте своїми зборами коштів",
+      "noCampaigns": "У вас поки немає створених зборів",
+      "createButton": "Створити новий збір",
+      "creatorRequired": "Тільки творці та адміністратори можуть створювати збори",
+      "closeConfirm": "Ви впевнені, що хочете закрити цей збір?",
+      "status": {
+        "active": "Активний",
+        "completed": "Завершений",
+        "closed": "Закритий",
+        "draft": "Чернетка"
+      }
+    },
+    "pagination": {
+      "previous": "Попередня",
+      "next": "Наступна",
+      "page": "Сторінка",
+      "of": "з",
+      "total": "всього",
+      "campaigns": "зборів"
+    },
+    "create": {
+      "title": "Створити збір",
+      "subtitle": "Заповніть форму нижче, щоб створити новий збір коштів",
+      "titleLabel": "Назва збору",
+      "titlePlaceholder": "Введіть назву збору",
+      "descriptionLabel": "Опис",
+      "descriptionPlaceholder": "Опишіть мету збору",
+      "targetAmountLabel": "Цільова сума",
+      "targetAmountPlaceholder": "10000",
+      "currencyLabel": "Валюта",
+      "coverImageLabel": "Зображення обкладинки",
+      "uploadImage": "Завантажити зображення",
+      "uploading": "Завантаження",
+      "uploaded": "Завантажено",
+      "uploadError": "Помилка завантаження зображення",
+      "endsAtLabel": "Дата завершення",
+      "cardNumberLabel": "Номер картки для виведення коштів",
+      "cardNumberHint": "Картка, на яку будуть виводитися кошти зі збору",
+      "addRaffle": "Додати розіграш",
+      "raffle": "Розіграш",
+      "noRaffles": "Поки немає розіграшів. Натисніть кнопку вище, щоб додати.",
+      "minimumRaffleAmountLabel": "Мінімальна сума для участі",
+      "minimumRaffleAmountPlaceholder": "500",
+      "prizeNameLabel": "Назва призу",
+      "prizeNamePlaceholder": "Наприклад: Прапор України",
+      "prizeDescriptionLabel": "Опис призу",
+      "prizeDescriptionPlaceholder": "Детальний опис призу",
+      "raffleImageLabel": "Зображення призу",
+      "uploadRaffleImage": "Завантажити зображення призу",
+      "submitButton": "Створити збір",
+      "error": "Помилка створення збору",
+      "sections": {
+        "basic": "Основна інформація",
+        "image": "Зображення",
+        "raffles": "Розіграші"
+      }
+    },
+    "progress": "Зібрано",
+    "goal": "Ціль",
+    "status": {
+      "draft": "Чернетка",
+      "active": "Активний",
+      "completed": "Завершений",
+      "closed": "Закритий",
+      "cancelled": "Скасований"
+    },
+    "withdraw": "Вивести кошти",
+    "withdrawn": "Знято коштів",
+    "withdrawModal": {
+      "title": "Вивести кошти",
+      "amount": "Сума",
+      "available": "Доступно",
+      "submit": "Вивести"
+    },
+    "addReport": "Додати звіт",
+    "addReportModal": {
+      "title": "Додати звіт"
+    },
+    "reports": {
+      "title": "Назва",
+      "description": "Опис",
+      "image": "Зображення",
+      "submit": "Додати",
+      "requiredAfterWithdraw": "Обов'язковий звіт після виведення коштів"
+    },
+    "errors": {
+      "campaignClosed": "Цей збір закритий, донати недоступні"
+    }
+  },
+  "donations": {
+    "title": "Зробити пожертву",
+    "quickSelect": "Швидкий вибір суми",
+    "amount": {
+      "label": "Сума пожертви",
+      "placeholder": "Введіть суму",
+      "required": "Введіть суму пожертви"
+    },
+    "anonymous": "Пожертвувати анонімно",
+    "email": {
+      "label": "Електронна пошта",
+      "placeholder": "your@email.com",
+      "required": "Введіть електронну пошту",
+      "invalid": "Невірний формат електронної пошти"
+    },
+    "name": {
+      "label": "Ім'я",
+      "placeholder": "Ваше ім'я"
+    },
+    "submit": "Перейти до оплати",
+    "create": {
+      "error": "Помилка створення платежу"
+    },
+    "liqpay": {
+      "loadError": "Помилка завантаження платіжної системи",
+      "initError": "Помилка ініціалізації платіжної системи"
+    }
+  },
+  "pagination": {
+    "previous": "Попередня",
+    "next": "Наступна",
+    "page": "Сторінка",
+    "of": "з",
+    "total": "Всього",
+    "items": "записів"
+  },
+  "admin": {
+    "title": "Панель адміністратора",
+    "tabs": {
+      "users": "Користувачі",
+      "campaigns": "Збори"
+    },
+    "users": {
+      "title": "Список користувачів",
+      "searchPlaceholder": "Пошук за email, іменем або роллю",
+      "columns": {
+        "email": "Email",
+        "name": "Ім'я",
+        "role": "Роль",
+        "status": "Статус",
+        "actions": "Дії"
+      },
+      "status": {
+        "verified": "Верифіковано",
+        "unverified": "Не верифіковано"
+      },
+      "actions": {
+        "verify": "Верифікувати",
+        "block": "Заблокувати",
+        "unblock": "Розблокувати"
+      }
+    },
+    "campaigns": {
+      "title": "Список зборів",
+      "searchPlaceholder": "Пошук за назвою, статусом або описом",
+      "columns": {
+        "title": "Назва",
+        "status": "Статус",
+        "collected": "Зібрано",
+        "target": "Ціль",
+        "actions": "Дії"
+      },
+      "actions": {
+        "close": "Закрити"
+      }
+    },
+    "empty": {
+      "users": "Користувачів не знайдено",
+      "campaigns": "Зборів не знайдено"
+    },
+    "confirm": {
+      "verifyUser": {
+        "title": "Верифікувати користувача",
+        "message": "Підтвердити користувача як Creator?"
+      },
+      "blockUser": {
+        "title": "Заблокувати користувача",
+        "message": "Заблокувати цього користувача?"
+      },
+      "unblockUser": {
+        "title": "Розблокувати користувача",
+        "message": "Розблокувати цього користувача?"
+      },
+      "closeCampaign": {
+        "title": "Закрити збір",
+        "message": "Ви впевнені, що хочете закрити цей збір?"
+      },
+      "submit": "Підтвердити"
+    },
+    "errors": {
+      "generic": "Помилка виконання дії",
+      "verifyUser": "Не вдалося верифікувати користувача",
+      "blockUser": "Не вдалося заблокувати користувача",
+      "unblockUser": "Не вдалося розблокувати користувача",
+      "closeCampaign": "Не вдалося закрити збір"
+    }
+  },
+  "common": {
+    "cancel": "Скасувати",
+    "back": "Назад",
+    "optional": "необов'язково",
+    "loading": "Завантаження"
+  },
+  "footer": {
+    "copy": "© {{year}} Military Charity. Всі права захищені.",
+    "disclaimer": "Звітуємо за кожну гривню — дані доступні в режимі реального часу."
+  },
+  "notifications": {
+    "winner": "🎉 Ви виграли {{prizeName}}! Перевірте свій профіль, щоб підтвердити доставку.",
+    "title": "Сповіщення"
+  }
+}
+

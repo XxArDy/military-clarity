@@ -1,0 +1,44 @@
+<article
+  class="flex h-full flex-col rounded-3xl bg-white/90 p-6 shadow-card ring-1 ring-slate-100"
+>
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex-1">
+      <span class="text-xs font-semibold uppercase tracking-wide text-brand.navy/60">
+        {{ campaign.tag }}
+      </span>
+      <h3 class="mt-1 font-display text-xl text-brand.navy" role="heading" aria-level="3">
+        {{ campaign.title }}
+      </h3>
+    </div>
+  </div>
+
+  <p class="mt-3 flex-1 text-sm text-slate-600">
+    {{ campaign.description }}
+  </p>
+
+  <div class="mt-5">
+    <app-campaign-progress 
+      [campaign]="getCampaignForProgress()" 
+      [compact]="true"
+    ></app-campaign-progress>
+  </div>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <button 
+      (click)="onViewCampaign()"
+      class="flex-1 rounded-2xl border border-brand.navy/20 px-4 py-2 text-sm font-semibold text-brand.navy transition hover:bg-brand.navy cursor-pointer"
+      [attr.aria-label]="('campaigns.view' | translate) + ': ' + campaign.title"
+    >
+      {{ 'campaigns.view' | translate }}
+    </button>
+    <button 
+      *ngIf="campaign.tag !== 'Closed' && campaign.tag !== '3' && campaign.badge !== 'Closed' && campaign.badge !== '3'"
+      (click)="onDonate()"
+      class="flex-1 rounded-2xl bg-brand.navy px-4 py-2 text-sm font-semibold text-white shadow-lg transition hover:bg-brand.navy/90 cursor-pointer"
+      [attr.aria-label]="('campaigns.primaryCta' | translate) + ': ' + campaign.title"
+    >
+      {{ 'campaigns.primaryCta' | translate }}
+    </button>
+  </div>
+</article>
+

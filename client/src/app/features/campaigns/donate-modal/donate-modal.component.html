@@ -1,0 +1,160 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" (click)="close()">
+  <div
+    *ngIf="!isCampaignClosed"
+    class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-slate-200"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="mb-6 flex items-center justify-between">
+      <h2 class="text-2xl font-display font-bold text-brand-navy">
+        {{ 'donations.title' | translate }}
+      </h2>
+      <button
+        (click)="close()"
+        class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+        type="button"
+      >
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="space-y-4">
+      <div class="rounded-xl bg-gradient-to-br from-brand-navy/5 to-brand-navy/10 p-4">
+        <div class="mb-2 flex items-center justify-between text-sm">
+          <span class="font-semibold text-brand-navy">{{ 'campaigns.progress' | translate }}</span>
+          <span class="font-bold text-brand-navy">{{ campaignProgress }}%</span>
+        </div>
+        <div class="mb-2 h-2 w-full overflow-hidden rounded-full bg-white/50">
+          <div
+            class="h-full rounded-full bg-gradient-to-r from-brand-navy to-brand-navy/80 transition-all duration-500"
+            [style.width.%]="campaignProgress"
+          ></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <span>{{ campaign.currentAmount | number : '1.0-0' }} {{ campaign.currency }}</span>
+          <span
+            >{{ 'campaigns.goal' | translate }}: {{ campaign.targetAmount | number : '1.0-0' }}
+            {{ campaign.currency }}</span
+          >
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-brand-navy">
+          {{ 'donations.quickSelect' | translate }}
+        </label>
+        <div class="grid grid-cols-4 gap-2">
+          <button
+            *ngFor="let predefAmount of predefinedAmounts"
+            type="button"
+            (click)="selectAmount(predefAmount)"
+            [class.bg-brand-navy]="amount === predefAmount"
+            [class.text-sky-500]="amount === predefAmount"
+            [class.border-brand-navy]="amount === predefAmount"
+            [class.text-brand-navy]="amount !== predefAmount"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold transition hover:border-brand-navy hover:bg-brand-navy/5 cursor-pointer"
+            [disabled]="loading"
+          >
+            {{ predefAmount }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-brand-navy">
+          {{ 'donations.amount.label' | translate }}
+        </label>
+        <div class="relative">
+          <input
+            type="number"
+            [(ngModel)]="amount"
+            name="amount"
+            [min]="1"
+            [step]="0.01"
+            [placeholder]="'donations.amount.placeholder' | translate"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-brand-navy placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            required
+            [disabled]="loading"
+          />
+          <span
+            class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500"
+          >
+            {{ campaign.currency }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            [(ngModel)]="isAnonymous"
+            name="isAnonymous"
+            [disabled]="loading"
+            class="sr-only peer"
+          />
+          <div
+            class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-navy/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-navy"
+          ></div>
+          <span class="ml-3 text-sm font-medium text-slate-700">{{
+            'donations.anonymous' | translate
+          }}</span>
+        </label>
+      </div>
+
+      <div *ngIf="!isAnonymous">
+        <label class="mb-2 block text-sm font-semibold text-brand-navy">
+          {{ 'donations.email.label' | translate }}
+        </label>
+        <input
+          type="email"
+          [(ngModel)]="payerEmail"
+          name="payerEmail"
+          [value]="payerEmail || currentUserEmail || ''"
+          [placeholder]="'donations.email.placeholder' | translate"
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-brand-navy placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+          [disabled]="loading || isAuthenticated"
+        />
+      </div>
+
+      <div *ngIf="!isAnonymous">
+        <label class="mb-2 block text-sm font-semibold text-brand-navy">
+          {{ 'donations.name.label' | translate }}
+          <span class="text-slate-400">({{ 'common.optional' | translate }})</span>
+        </label>
+        <input
+          type="text"
+          [(ngModel)]="payerName"
+          name="payerName"
+          [value]="payerName || currentUserName || ''"
+          [placeholder]="'donations.name.placeholder' | translate"
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-brand-navy placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+          [disabled]="loading"
+        />
+      </div>
+
+      <div *ngIf="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-600">
+        {{ error }}
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button
+          type="button"
+          (click)="close()"
+          class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+          [disabled]="loading"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="submit"
+          class="flex-1 rounded-xl bg-brand-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-navy/90 cursor-pointer"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading">{{ 'donations.submit' | translate }}</span>
+          <span *ngIf="loading">{{ 'common.loading' | translate }}...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

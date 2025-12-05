@@ -1,0 +1,11 @@
+D:\ХНТУ\курсач\MilitaryCharity.Domain\bin\Debug\net8.0\MilitaryCharity.Domain.deps.json
+D:\ХНТУ\курсач\MilitaryCharity.Domain\bin\Debug\net8.0\MilitaryCharity.Domain.dll
+D:\ХНТУ\курсач\MilitaryCharity.Domain\bin\Debug\net8.0\MilitaryCharity.Domain.pdb
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.AssemblyInfoInputs.cache
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.AssemblyInfo.cs
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.csproj.CoreCompileInputs.cache
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.dll
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\refint\MilitaryCharity.Domain.dll
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.pdb
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\ref\MilitaryCharity.Domain.dll

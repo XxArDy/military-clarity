@@ -1,0 +1,289 @@
+{
+  "header": {
+    "title": "Military Aid Platform",
+    "tagline": "Transparent impact • live telemetry",
+    "nav": {
+      "campaigns": "Fundraisers",
+      "progress": "Progress",
+      "myCampaigns": "My Fundraisers"
+    },
+    "login": "Sign in",
+    "logout": "Sign out",
+    "notifications": "Notifications",
+    "createCampaign": "Create Campaign",
+    "adminPanel": "Admin Panel"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Your name",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "Enter password",
+    "loginButton": "Sign in",
+    "registerButton": "Register",
+    "loading": "Loading...",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginError": "Login error",
+    "registerError": "Registration error",
+    "errors": {
+      "userExists": "User with this email already exists",
+      "invalidCredentials": "Invalid email or password",
+      "passwordTooShort": "Password must be at least 6 characters",
+      "passwordRequiresDigit": "Password must contain at least one digit",
+      "passwordRequiresLower": "Password must contain at least one lowercase letter",
+      "passwordRequiresUpper": "Password must contain at least one uppercase letter",
+      "invalidEmail": "Invalid email format"
+    },
+    "success": {
+      "registered": "Registration successful! You are now logged in",
+      "loggedIn": "Login successful!"
+    }
+  },
+  "campaigns": {
+    "subtitle": "LIVE FUNDRAISERS",
+    "title": "Support those who protect us",
+    "description": "Soldiers and trusted volunteers publish verified needs. Every donation is tracked instantly and SignalR keeps dashboards in sync.",
+    "primaryCta": "Donate now",
+    "secondaryCta": "View details",
+    "progressLabel": "{{percent}}% funded",
+    "supporters": "{{count}} supporters",
+    "raffle": "Raffle from {{amount}}",
+    "loading": "Loading fundraisers...",
+    "noCampaigns": "No fundraisers found",
+    "notFound": "Fundraiser not found",
+    "view": "View",
+    "edit": "Edit",
+    "editModal": {
+      "title": "Edit Fundraiser",
+      "subtitle": "Update fundraiser information",
+      "submitButton": "Update Fundraiser",
+      "error": "Error updating fundraiser"
+    },
+    "close": "Close Fundraiser",
+    "closeConfirm": "Are you sure you want to close this fundraiser?",
+    "donate": "Donate",
+    "progress": {
+      "collected": "Collected",
+      "donor": "donor",
+      "donors": "donors"
+    },
+    "raffle": {
+      "title": "Raffles",
+      "description": "Donations from {{amount}} are eligible for the raffle",
+      "minimumAmount": "Minimum: {{amount}}"
+    },
+    "myCampaigns": {
+      "title": "My Fundraisers",
+      "description": "Manage your fundraising campaigns",
+      "noCampaigns": "You haven't created any fundraisers yet",
+      "createButton": "Create New Fundraiser",
+      "creatorRequired": "Only creators and administrators can create fundraisers",
+      "closeConfirm": "Are you sure you want to close this fundraiser?",
+      "status": {
+        "active": "Active",
+        "completed": "Completed",
+        "closed": "Closed",
+        "draft": "Draft"
+      }
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page",
+      "of": "of",
+      "total": "total",
+      "campaigns": "campaigns"
+    },
+    "create": {
+      "title": "Create Fundraiser",
+      "subtitle": "Fill out the form below to create a new fundraising campaign",
+      "titleLabel": "Fundraiser Title",
+      "titlePlaceholder": "Enter fundraiser title",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe the fundraising goal",
+      "targetAmountLabel": "Target Amount",
+      "targetAmountPlaceholder": "10000",
+      "currencyLabel": "Currency",
+      "coverImageLabel": "Cover Image",
+      "uploadImage": "Upload Image",
+      "uploading": "Uploading",
+      "uploaded": "Uploaded",
+      "uploadError": "Error uploading image",
+      "endsAtLabel": "End Date",
+      "addRaffle": "Add Raffle",
+      "raffle": "Raffle",
+      "noRaffles": "No raffles yet. Click the button above to add one.",
+      "minimumRaffleAmountLabel": "Minimum donation for raffle",
+      "minimumRaffleAmountPlaceholder": "500",
+      "prizeNameLabel": "Prize Name",
+      "prizeNamePlaceholder": "e.g., Ukrainian Flag",
+      "prizeDescriptionLabel": "Prize Description",
+      "prizeDescriptionPlaceholder": "Detailed prize description",
+      "raffleImageLabel": "Prize Image",
+      "uploadRaffleImage": "Upload Prize Image",
+      "submitButton": "Create Fundraiser",
+      "error": "Error creating fundraiser",
+      "sections": {
+        "basic": "Basic Information",
+        "image": "Image",
+        "raffles": "Raffles"
+      }
+    },
+    "withdraw": "Withdraw Funds",
+    "withdrawn": "Withdrawn",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "completed": "Completed",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "withdrawModal": {
+      "title": "Withdraw Funds",
+      "amount": "Amount",
+      "available": "Available",
+      "submit": "Withdraw"
+    },
+    "addReport": "Add Report",
+    "addReportModal": {
+      "title": "Add Report"
+    },
+    "reports": {
+      "title": "Title",
+      "description": "Description",
+      "image": "Image",
+      "submit": "Add",
+      "requiredAfterWithdraw": "Required report after withdrawal"
+    },
+    "errors": {
+      "campaignClosed": "This fundraiser is closed, donations are not available"
+    }
+  },
+  "donations": {
+    "title": "Make a Donation",
+    "quickSelect": "Quick Select Amount",
+    "quickSelect": "Quick Select Amount",
+    "amount": {
+      "label": "Donation Amount",
+      "placeholder": "Enter amount",
+      "required": "Please enter donation amount"
+    },
+    "anonymous": "Donate anonymously",
+    "email": {
+      "label": "Email",
+      "placeholder": "your@email.com",
+      "required": "Please enter your email",
+      "invalid": "Invalid email format"
+    },
+    "name": {
+      "label": "Name",
+      "placeholder": "Your name"
+    },
+    "submit": "Proceed to Payment",
+    "create": {
+      "error": "Error creating payment"
+    },
+    "liqpay": {
+      "loadError": "Error loading payment system",
+      "initError": "Error initializing payment system"
+    }
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of",
+    "total": "Total",
+    "items": "items"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "tabs": {
+      "users": "Users",
+      "campaigns": "Fundraisers"
+    },
+    "users": {
+      "title": "User List",
+      "searchPlaceholder": "Search by email, name or role",
+      "columns": {
+        "email": "Email",
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "verified": "Verified",
+        "unverified": "Not verified"
+      },
+      "actions": {
+        "verify": "Verify",
+        "block": "Block",
+        "unblock": "Unblock"
+      }
+    },
+    "campaigns": {
+      "title": "Fundraiser List",
+      "searchPlaceholder": "Search by title, status or description",
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "collected": "Collected",
+        "target": "Target",
+        "actions": "Actions"
+      },
+      "actions": {
+        "close": "Close"
+      }
+    },
+    "empty": {
+      "users": "No users found",
+      "campaigns": "No fundraisers found"
+    },
+    "confirm": {
+      "verifyUser": {
+        "title": "Verify user",
+        "message": "Verify this user as Creator?"
+      },
+      "blockUser": {
+        "title": "Block user",
+        "message": "Block this user?"
+      },
+      "unblockUser": {
+        "title": "Unblock user",
+        "message": "Unblock this user?"
+      },
+      "closeCampaign": {
+        "title": "Close fundraiser",
+        "message": "Are you sure you want to close this fundraiser?"
+      },
+      "submit": "Confirm"
+    },
+    "errors": {
+      "generic": "Action failed",
+      "verifyUser": "Failed to verify user",
+      "blockUser": "Failed to block user",
+      "unblockUser": "Failed to unblock user",
+      "closeCampaign": "Failed to close fundraiser"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "back": "Back",
+    "optional": "optional",
+    "loading": "Loading"
+  },
+  "footer": {
+    "copy": "© {{year}} Military Charity. All rights reserved.",
+    "disclaimer": "Full transparency guaranteed — telemetry is available in real time."
+  },
+  "notifications": {
+    "winner": "🎉 You won {{prizeName}}! Check your profile to claim the prize.",
+    "title": "Notifications"
+  }
+}
+

@@ -1,0 +1,100 @@
+<div class="mx-auto max-w-6xl px-4 py-8">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="font-display text-3xl text-brand.navy md:text-4xl" role="heading" aria-level="1">
+        {{ 'campaigns.myCampaigns.title' | translate }}
+      </h1>
+      <p class="mt-2 text-base text-slate-600">
+        {{ 'campaigns.myCampaigns.description' | translate }}
+      </p>
+    </div>
+    <button
+      *ngIf="authService.isCreator() || authService.isAdmin()"
+      (click)="createCampaign()"
+      class="rounded-2xl bg-brand.yellow px-6 py-3 text-sm font-semibold text-brand.navy shadow-lg shadow-yellow-200 transition hover:-translate-y-0.5 cursor-pointer"
+      [attr.aria-label]="'campaigns.create.title' | translate"
+    >
+      {{ 'campaigns.create.title' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="loading$ | async" class="text-center py-20">
+    <p class="text-slate-600">{{ 'campaigns.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="!(loading$ | async) && (campaigns$ | async)?.length === 0" class="rounded-3xl bg-white/80 p-12 text-center shadow-card ring-1 ring-slate-100">
+    <p class="text-slate-600 mb-6">{{ 'campaigns.myCampaigns.noCampaigns' | translate }}</p>
+    <button
+      *ngIf="authService.isCreator() || authService.isAdmin()"
+      (click)="createCampaign()"
+      class="rounded-2xl bg-brand.navy px-6 py-3 text-sm font-semibold  shadow-lg transition hover:bg-brand.navy/90 cursor-pointer"
+      [attr.aria-label]="'campaigns.myCampaigns.createButton' | translate"
+    >
+      {{ 'campaigns.myCampaigns.createButton' | translate }}
+    </button>
+    <div *ngIf="!(authService.isCreator() || authService.isAdmin())" class="rounded-2xl bg-slate-100 px-6 py-3 text-sm text-slate-600 text-center">
+      {{ 'campaigns.myCampaigns.creatorRequired' | translate }}
+    </div>
+  </div>
+
+  <app-create-campaign-modal 
+    *ngIf="showCreateModal" 
+    (closeEvent)="showCreateModal = false"
+    (created)="onCampaignCreated()"
+  />
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <article
+      *ngFor="let campaign of campaigns$ | async; trackBy: trackById"
+      class="flex h-full flex-col rounded-3xl bg-white/90 p-6 shadow-card ring-1 ring-slate-100"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-brand.navy/60">
+            {{ campaign.status | campaignStatus }}
+          </span>
+          <h3 class="mt-1 font-display text-xl text-brand.navy">
+            {{ campaign.title }}
+          </h3>
+        </div>
+      </div>
+
+      <p class="mt-3 flex-1 text-sm text-slate-600">
+        {{ campaign.description }}
+      </p>
+
+      <div class="mt-5">
+        <app-campaign-progress 
+          [campaign]="campaign" 
+          [compact]="true"
+        ></app-campaign-progress>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button
+          (click)="viewCampaign(campaign.id)"
+          class="flex-1 rounded-2xl border border-brand.navy/20 px-4 py-2 text-sm font-semibold text-brand.navy transition hover:bg-brand.navy cursor-pointer"
+          [attr.aria-label]="('campaigns.view' | translate) + ': ' + campaign.title"
+        >
+          {{ 'campaigns.view' | translate }}
+        </button>
+        <button
+          (click)="addReport(campaign.id)"
+          class="flex-1 rounded-2xl bg-blue-600 px-4 py-2 text-sm font-semibold  transition hover:bg-blue-700 cursor-pointer"
+          [attr.aria-label]="('campaigns.addReport' | translate) + ': ' + campaign.title"
+        >
+          {{ 'campaigns.addReport' | translate }}
+        </button>
+        <button
+          *ngIf="campaign.status === 'Active'"
+          (click)="closeCampaign(campaign.id)"
+          class="flex-1 rounded-2xl bg-rose-500 px-4 py-2 text-sm font-semibold  transition hover:bg-rose-600 cursor-pointer"
+          [attr.aria-label]="('campaigns.close' | translate) + ': ' + campaign.title"
+        >
+          {{ 'campaigns.close' | translate }}
+        </button>
+      </div>
+    </article>
+  </div>
+</div>
+

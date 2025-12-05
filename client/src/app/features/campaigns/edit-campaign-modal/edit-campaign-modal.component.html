@@ -1,0 +1,314 @@
+<div 
+  class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+  (click)="close()"
+>
+  <div 
+    class="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto" 
+    (click)="$event.stopPropagation()"
+  >
+    <div class="mb-6 flex items-center justify-between sticky top-0 bg-white pb-4 border-b border-slate-200">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">
+          {{ 'campaigns.editModal.title' | translate }}
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          {{ 'campaigns.editModal.subtitle' | translate }}
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="close()"
+        class="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+      >
+        <span class="material-symbols-rounded text-xl">close</span>
+      </button>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="space-y-6">
+      <!-- Basic Information Section -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-200 pb-2">
+          {{ 'campaigns.create.sections.basic' | translate }}
+        </h3>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            {{ 'campaigns.create.titleLabel' | translate }} *
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="title"
+            name="title"
+            required
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+            [placeholder]="'campaigns.create.titlePlaceholder' | translate"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            {{ 'campaigns.create.descriptionLabel' | translate }} *
+          </label>
+          <textarea
+            [(ngModel)]="description"
+            name="description"
+            required
+            rows="4"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+            [placeholder]="'campaigns.create.descriptionPlaceholder' | translate"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.create.targetAmountLabel' | translate }} *
+            </label>
+            <input
+              type="number"
+              [(ngModel)]="targetAmount"
+              name="targetAmount"
+              required
+              min="1"
+              step="0.01"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+              [placeholder]="'campaigns.create.targetAmountPlaceholder' | translate"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.create.currencyLabel' | translate }}
+            </label>
+            <select
+              [(ngModel)]="currency"
+              name="currency"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+            >
+              <option value="UAH">UAH</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            {{ 'campaigns.create.endsAtLabel' | translate }}
+          </label>
+          <input
+            type="date"
+            [(ngModel)]="endsAt"
+            name="endsAt"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            {{ 'campaigns.create.cardNumberLabel' | translate }}
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="cardNumber"
+            name="cardNumber"
+            maxlength="19"
+            placeholder="0000 0000 0000 0000"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+            (input)="cardNumber = $any($event.target).value.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim()"
+          />
+          <p class="text-xs text-slate-500 mt-1">
+            {{ 'campaigns.create.cardNumberHint' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Cover Image Section -->
+      <div class="space-y-4">
+        <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-200 pb-2">
+          {{ 'campaigns.create.sections.image' | translate }}
+        </h3>
+        
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            {{ 'campaigns.create.coverImageLabel' | translate }}
+          </label>
+          <div class="flex items-center gap-4">
+            <input
+              type="file"
+              #fileInput
+              (change)="onCoverImageSelected($event)"
+              accept="image/*"
+              class="hidden"
+            />
+            <button
+              type="button"
+              (click)="fileInput.click()"
+              class="rounded-xl border-2 border-dashed border-slate-300 px-6 py-4 text-sm font-medium text-slate-600 hover:border-brand.navy hover:text-brand.navy transition cursor-pointer"
+            >
+              <span class="material-symbols-rounded mr-2 align-middle">upload</span>
+              {{ coverImageFile ? coverImageFile.name : ('campaigns.create.uploadImage' | translate) }}
+            </button>
+            <div *ngIf="uploadingImage" class="text-sm text-slate-600">
+              {{ 'campaigns.create.uploading' | translate }}...
+            </div>
+            <div *ngIf="coverImageUrl && !uploadingImage" class="text-sm text-green-600">
+              <span class="material-symbols-rounded text-sm align-middle">check_circle</span>
+              {{ 'campaigns.create.uploaded' | translate }}
+            </div>
+          </div>
+          <div *ngIf="coverImageUrl" class="mt-3">
+            <img [src]="coverImageUrl" alt="Preview" class="h-32 w-auto rounded-lg object-cover" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Raffles Section -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h3 class="text-lg font-semibold text-slate-900">
+            {{ 'campaigns.create.sections.raffles' | translate }}
+          </h3>
+          <button
+            type="button"
+            (click)="addRaffle()"
+            class="rounded-xl bg-brand.yellow px-4 py-2 text-sm font-semibold text-brand.navy hover:bg-brand.yellow/90 transition cursor-pointer"
+          >
+            <span class="material-symbols-rounded text-sm align-middle mr-1">add</span>
+            {{ 'campaigns.create.addRaffle' | translate }}
+          </button>
+        </div>
+
+        <div *ngIf="raffles.length === 0" class="text-center py-8 text-slate-500 text-sm">
+          {{ 'campaigns.create.noRaffles' | translate }}
+        </div>
+
+        <div *ngFor="let raffle of raffles; let i = index" class="rounded-xl border border-slate-200 p-4 space-y-4 bg-slate-50">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-brand.navy">
+              {{ 'campaigns.create.raffle' | translate }} #{{ i + 1 }}
+              <span *ngIf="raffle.id" class="ml-2 text-xs text-slate-500">(Створено)</span>
+            </span>
+            <button
+              type="button"
+              (click)="removeRaffle(i)"
+              class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+            >
+              <span class="material-symbols-rounded text-lg">delete</span>
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.create.minimumRaffleAmountLabel' | translate }} *
+            </label>
+            <input
+              type="number"
+              [(ngModel)]="raffle.minimumAmount"
+              [name]="'raffleMinAmount' + i"
+              required
+              min="0"
+              step="0.01"
+              [readonly]="!!raffle.id"
+              [disabled]="!!raffle.id"
+              [class.bg-slate-100]="!!raffle.id"
+              [class.cursor-not-allowed]="!!raffle.id"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+              [placeholder]="'campaigns.create.minimumRaffleAmountPlaceholder' | translate"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.create.prizeNameLabel' | translate }} *
+            </label>
+            <input
+              type="text"
+              [(ngModel)]="raffle.prizeName"
+              [name]="'rafflePrizeName' + i"
+              required
+              [readonly]="!!raffle.id"
+              [disabled]="!!raffle.id"
+              [class.bg-slate-100]="!!raffle.id"
+              [class.cursor-not-allowed]="!!raffle.id"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
+              [placeholder]="'campaigns.create.prizeNamePlaceholder' | translate"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.create.prizeDescriptionLabel' | translate }}
+            </label>
+            <textarea
+              [(ngModel)]="raffle.description"
+              [name]="'raffleDescription' + i"
+              rows="2"
+              [readonly]="!!raffle.id"
+              [disabled]="!!raffle.id"
+              [class.bg-slate-100]="!!raffle.id"
+              [class.cursor-not-allowed]="!!raffle.id"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20 resize-none"
+              [placeholder]="'campaigns.create.prizeDescriptionPlaceholder' | translate"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">
+              {{ 'campaigns.create.raffleImageLabel' | translate }}
+            </label>
+            <div class="flex items-start gap-4">
+              <button
+                *ngIf="!raffle.id"
+                type="button"
+                (click)="raffleImageInput.click()"
+                class="rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 hover:border-brand-navy hover:bg-slate-50 transition cursor-pointer"
+              >
+                <span class="material-symbols-rounded text-base align-middle mr-1">upload</span>
+                {{ 'campaigns.create.uploadRaffleImage' | translate }}
+              </button>
+              <span *ngIf="raffle.id" class="text-sm text-slate-500 py-3">
+                Зображення не можна змінити після створення
+              </span>
+              <input
+                #raffleImageInput
+                type="file"
+                accept="image/*"
+                (change)="onRaffleImageSelected($event, i)"
+                class="hidden"
+              />
+              <img
+                *ngIf="raffle.imageUrl"
+                [src]="raffle.imageUrl"
+                alt="Raffle preview"
+                class="h-20 w-20 rounded-lg object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        {{ error }}
+      </div>
+
+      <div class="flex gap-3 pt-4 sticky bottom-0 bg-white border-t border-slate-200 -mx-6 px-6 py-4">
+        <button
+          type="button"
+          (click)="close()"
+          class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+        >
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="flex-1 rounded-xl bg-brand.navy px-4 py-3 text-sm font-semibold  shadow-lg transition hover:bg-brand.navy/90 disabled:opacity-50 cursor-pointer"
+        >
+          <span *ngIf="!loading">{{ 'campaigns.editModal.submitButton' | translate }}</span>
+          <span *ngIf="loading">{{ 'auth.loading' | translate }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

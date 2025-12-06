@@ -9,3 +9,4 @@ D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity
 D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\refint\MilitaryCharity.Domain.dll
 D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.pdb
 D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\ref\MilitaryCharity.Domain.dll
+D:\ХНТУ\курсач\MilitaryCharity.Domain\obj\Debug\net8.0\MilitaryCharity.Domain.sourcelink.json

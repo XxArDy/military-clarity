@@ -55,7 +55,6 @@ public sealed class AddCampaignReportCommandHandler(
 
         await dbContext.AddAsync(report, cancellationToken);
 
-        // Якщо це обов'язковий звіт після виведення коштів, позначаємо виведення як звітене
         if (isRequired && withdrawal != null)
         {
             withdrawal.MarkAsReported();

@@ -4,29 +4,11 @@ import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signal
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-
-export type CampaignProgressUpdate = {
-  campaignId: string;
-  currentAmount: number;
-  targetAmount: number;
-  donationCount?: number;
-  progressPercentage?: number;
-};
-
-export type WinnerAlert = {
-  campaignId: string;
-  prizeName: string;
-};
-
-export type NotificationDto = {
-  id: string;
-  title: string;
-  message: string;
-  type: number;
-  isRead: boolean;
-  createdAt: string;
-  campaignId?: string;
-};
+import {
+  CampaignProgressUpdate,
+  WinnerAlert,
+  NotificationDto,
+} from '../models/notification.models';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -71,13 +53,9 @@ export class NotificationService {
       });
     });
 
-    this.connectionPromise = this.connection
-      .start()
-      .catch((error) => {
-        console.error('SignalR connection failed', error);
-        this.connectionPromise = undefined;
-        throw error;
-      });
+    this.connectionPromise = this.connection.start().catch(() => {
+      this.connectionPromise = undefined;
+    });
 
     return this.connectionPromise;
   }
@@ -93,41 +71,54 @@ export class NotificationService {
   }
 
   getUnreadNotifications(count: number = 10): Observable<NotificationDto[]> {
-    return this.http.get<NotificationDto[]>(`${this.apiUrl}/api/notifications/unread?count=${count}`, {
-      withCredentials: true,
-    }).pipe(
-      tap((notifications) => {
-        this.notificationsSubject.next(notifications);
+    return this.http
+      .get<NotificationDto[]>(`${this.apiUrl}/api/notifications/unread?count=${count}`, {
+        withCredentials: true,
       })
-    );
+      .pipe(
+        tap((notifications) => {
+          this.notificationsSubject.next(notifications);
+        })
+      );
   }
 
   markAsRead(id: string): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/api/notifications/${id}/read`, {}, {
-      withCredentials: true,
-    }).pipe(
-      tap(() => {
-        const current = this.notificationsSubject.value;
-        const updated = current.map(n => n.id === id ? { ...n, isRead: true } : n);
-        this.notificationsSubject.next(updated);
-      })
-    );
+    return this.http
+      .post<void>(
+        `${this.apiUrl}/api/notifications/${id}/read`,
+        {},
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(() => {
+          const current = this.notificationsSubject.value;
+          const updated = current.map((n) => (n.id === id ? { ...n, isRead: true } : n));
+          this.notificationsSubject.next(updated);
+        })
+      );
   }
 
   markShownAsRead(ids: string[]): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/api/notifications/read-shown`, { notificationIds: ids }, {
-      withCredentials: true,
-    }).pipe(
-      tap(() => {
-        const current = this.notificationsSubject.value;
-        const updated = current.map(n => ids.includes(n.id) ? { ...n, isRead: true } : n);
-        this.notificationsSubject.next(updated);
-      })
-    );
+    return this.http
+      .post<void>(
+        `${this.apiUrl}/api/notifications/read-shown`,
+        { notificationIds: ids },
+        {
+          withCredentials: true,
+        }
+      )
+      .pipe(
+        tap(() => {
+          const current = this.notificationsSubject.value;
+          const updated = current.map((n) => (ids.includes(n.id) ? { ...n, isRead: true } : n));
+          this.notificationsSubject.next(updated);
+        })
+      );
   }
 
   getNotifications(): NotificationDto[] {
     return this.notificationsSubject.value;
   }
 }
-

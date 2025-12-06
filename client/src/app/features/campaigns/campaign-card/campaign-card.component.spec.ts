@@ -8,6 +8,7 @@ describe('CampaignCardComponent', () => {
   let fixture: ComponentFixture<CampaignCardComponent>;
 
   beforeEach(async () => {
+    TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [
         CampaignCardComponent,
@@ -18,6 +19,10 @@ describe('CampaignCardComponent', () => {
 
     fixture = TestBed.createComponent(CampaignCardComponent);
     component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create', () => {

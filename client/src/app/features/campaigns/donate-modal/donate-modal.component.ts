@@ -1,15 +1,21 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, inject, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  inject,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
-import {
-  DonationService,
-  CreateDonationRequest,
-  LiqPayForm,
-} from '../../../core/services/donation.service';
+import { DonationService } from '../../../core/services/donation.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { CampaignDto } from '../../../core/services/campaign.service';
+import { CampaignDto } from '../../../core/models/campaign.models';
+import { CreateDonationRequest, LiqPayForm } from '../../../core/models/donation.models';
 
 @Component({
   selector: 'app-donate-modal',
@@ -18,7 +24,7 @@ import { CampaignDto } from '../../../core/services/campaign.service';
   templateUrl: './donate-modal.component.html',
   styleUrls: ['./donate-modal.component.css'],
 })
-export class DonateModalComponent implements OnDestroy {
+export class DonateModalComponent implements OnInit, OnDestroy {
   private readonly donationService = inject(DonationService);
   private readonly authService = inject(AuthService);
   private readonly translate = inject(TranslateService);
@@ -37,6 +43,14 @@ export class DonateModalComponent implements OnDestroy {
   error = '';
 
   predefinedAmounts = [100, 500, 1000, 5000];
+
+  ngOnInit(): void {
+    if (this.isAuthenticated) {
+      const user = this.authService.getCurrentUserValue();
+      this.payerEmail = user?.email || '';
+      this.payerName = user?.displayName || '';
+    }
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

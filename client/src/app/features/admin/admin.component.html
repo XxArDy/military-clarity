@@ -1,91 +1,92 @@
 <div class="mx-auto max-w-7xl px-4 py-8">
-  <h1 class="text-3xl font-bold text-brand.navy mb-6">{{ 'admin.title' | translate }}</h1>
+  <h1 class="text-3xl font-bold text-brand-navy mb-6">{{ 'admin.title' | translate }}</h1>
 
   <div class="mb-4 flex gap-2 border-b border-slate-200">
     <button
       (click)="setTab('users')"
       [class.border-b-2]="activeTab === 'users'"
-      [class.border-brand.navy]="activeTab === 'users'"
-      [class.text-brand.navy]="activeTab === 'users'"
-      class="px-4 py-2 font-semibold text-slate-600 hover:text-brand.navy cursor-pointer"
+      [class.border-brand-navy]="activeTab === 'users'"
+      [class.text-brand-navy]="activeTab === 'users'"
+      class="px-4 py-2 font-semibold text-slate-600 hover:text-brand-navy cursor-pointer"
     >
       {{ 'admin.tabs.users' | translate }}
     </button>
     <button
       (click)="setTab('campaigns')"
       [class.border-b-2]="activeTab === 'campaigns'"
-      [class.border-brand.navy]="activeTab === 'campaigns'"
-      [class.text-brand.navy]="activeTab === 'campaigns'"
-      class="px-4 py-2 font-semibold text-slate-600 hover:text-brand.navy cursor-pointer"
+      [class.border-brand-navy]="activeTab === 'campaigns'"
+      [class.text-brand-navy]="activeTab === 'campaigns'"
+      class="px-4 py-2 font-semibold text-slate-600 hover:text-brand-navy cursor-pointer"
     >
       {{ 'admin.tabs.campaigns' | translate }}
     </button>
   </div>
 
-  <div *ngIf="errorMessage" class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-4">
+  @if (errorMessage) {
+  <div
+    class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-4"
+  >
     <span>{{ errorMessage }}</span>
-    <button type="button" class="text-rose-500 hover:text-rose-600 font-semibold" (click)="clearError()">
+    <button
+      type="button"
+      class="text-rose-500 hover:text-rose-600 font-semibold"
+      (click)="clearError()"
+    >
       {{ 'common.cancel' | translate }}
     </button>
   </div>
-
-  <div *ngIf="loading$ | async" class="text-center py-10">
+  } @if (loading$ | async) {
+  <div class="text-center py-10">
     <p class="text-slate-600">{{ 'common.loading' | translate }}...</p>
   </div>
-
-  <div *ngIf="activeTab === 'users' && !(loading$ | async)">
-    <ng-container *ngIf="usersPaged$ | async as usersPage">
-      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
-          <div class="relative w-full md:w-80">
-            <input
-              type="text"
-              (input)="onUsersSearch($any($event.target).value)"
-              [placeholder]="'admin.users.searchPlaceholder' | translate"
-              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
-            />
-          </div>
-          <div class="text-sm text-slate-500">
-            {{ 'pagination.total' | translate }}: {{ usersPage.totalCount || 0 }}
-          </div>
-        </div>
+  } @if (activeTab === 'users' && !(loading$ | async)) { @if (usersPaged$ | async; as usersPage) {
+  <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
+      <div class="relative w-full md:w-80">
+        <input
+          type="text"
+          (input)="onUsersSearch($any($event.target).value)"
+          [placeholder]="'admin.users.searchPlaceholder' | translate"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+        />
       </div>
-      <app-admin-users-table
-        [usersPage]="usersPage"
-        [loading]="(loading$ | async) ?? false"
-        (verifyUser)="openConfirm('verifyUser', $event)"
-        (blockUser)="openConfirm('blockUser', $event)"
-        (unblockUser)="openConfirm('unblockUser', $event)"
-        (pageChange)="goToUsersPage($event)"
-      ></app-admin-users-table>
-    </ng-container>
-  </div>
-
-  <div *ngIf="activeTab === 'campaigns' && !(loading$ | async)">
-    <ng-container *ngIf="campaignsPaged$ | async as campaignsPage">
-      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
-          <div class="relative w-full md:w-80">
-            <input
-              type="text"
-              (input)="onCampaignsSearch($any($event.target).value)"
-              [placeholder]="'admin.campaigns.searchPlaceholder' | translate"
-              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand.navy focus:outline-none focus:ring-2 focus:ring-brand.navy/20"
-            />
-          </div>
-          <div class="text-sm text-slate-500">
-            {{ 'pagination.total' | translate }}: {{ campaignsPage.totalCount || 0 }}
-          </div>
-        </div>
+      <div class="text-sm text-slate-500">
+        {{ 'pagination.total' | translate }}: {{ usersPage.totalCount || 0 }}
       </div>
-      <app-admin-campaigns-table
-        [campaignsPage]="campaignsPage"
-        [loading]="(loading$ | async) ?? false"
-        (closeCampaign)="openConfirm('closeCampaign', $event)"
-        (pageChange)="goToCampaignsPage($event)"
-      ></app-admin-campaigns-table>
-    </ng-container>
+    </div>
   </div>
+  <app-admin-users-table
+    [usersPage]="usersPage"
+    [loading]="(loading$ | async) ?? false"
+    (verifyUser)="openConfirm('verifyUser', $event)"
+    (blockUser)="openConfirm('blockUser', $event)"
+    (unblockUser)="openConfirm('unblockUser', $event)"
+    (pageChange)="goToUsersPage($event)"
+  ></app-admin-users-table>
+  } } @if (activeTab === 'campaigns' && !(loading$ | async)) { @if (campaignsPaged$ | async; as
+  campaignsPage) {
+  <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center md:gap-4">
+      <div class="relative w-full md:w-80">
+        <input
+          type="text"
+          (input)="onCampaignsSearch($any($event.target).value)"
+          [placeholder]="'admin.campaigns.searchPlaceholder' | translate"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+        />
+      </div>
+      <div class="text-sm text-slate-500">
+        {{ 'pagination.total' | translate }}: {{ campaignsPage.totalCount || 0 }}
+      </div>
+    </div>
+  </div>
+  <app-admin-campaigns-table
+    [campaignsPage]="campaignsPage"
+    [loading]="(loading$ | async) ?? false"
+    (closeCampaign)="openConfirm('closeCampaign', $event)"
+    (pageChange)="goToCampaignsPage($event)"
+  ></app-admin-campaigns-table>
+  } }
 </div>
 
 <app-confirm-modal

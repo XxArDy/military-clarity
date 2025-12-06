@@ -121,3 +121,4 @@ D:\ХНТУ\курсач\MilitaryCharity.Application.Tests\obj\Debug\net8.0\refi
 D:\ХНТУ\курсач\MilitaryCharity.Application.Tests\obj\Debug\net8.0\MilitaryCharity.Application.Tests.pdb
 D:\ХНТУ\курсач\MilitaryCharity.Application.Tests\obj\Debug\net8.0\MilitaryCharity.Application.Tests.genruntimeconfig.cache
 D:\ХНТУ\курсач\MilitaryCharity.Application.Tests\obj\Debug\net8.0\ref\MilitaryCharity.Application.Tests.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application.Tests\obj\Debug\net8.0\MilitaryCharity.Application.Tests.sourcelink.json

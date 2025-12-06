@@ -3,8 +3,9 @@ import { CommonModule, AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, Observable, of } from 'rxjs';
-import { map, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { CampaignService, CampaignDto } from '../../../core/services/campaign.service';
+import { map, startWith, switchMap, takeUntil, shareReplay } from 'rxjs/operators';
+import { CampaignService } from '../../../core/services/campaign.service';
+import { CampaignDto } from '../../../core/models/campaign.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { CreateCampaignModalComponent } from '../create-campaign-modal/create-campaign-modal.component';
 import { CampaignProgressComponent } from '../campaign-progress/campaign-progress.component';
@@ -13,9 +14,16 @@ import { CampaignStatusPipe } from '../../../core/pipes/campaign-status.pipe';
 @Component({
   selector: 'app-my-campaigns',
   standalone: true,
-  imports: [CommonModule, TranslateModule, CreateCampaignModalComponent, AsyncPipe, CampaignProgressComponent, CampaignStatusPipe],
+  imports: [
+    CommonModule,
+    TranslateModule,
+    CreateCampaignModalComponent,
+    AsyncPipe,
+    CampaignProgressComponent,
+    CampaignStatusPipe,
+  ],
   templateUrl: './my-campaigns.component.html',
-  styleUrls: ['./my-campaigns.component.css']
+  styleUrls: ['./my-campaigns.component.css'],
 })
 export class MyCampaignsComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
@@ -38,7 +46,8 @@ export class MyCampaignsComponent implements OnInit, OnDestroy {
     this.campaigns$ = this.reload$.pipe(
       startWith(null),
       switchMap(() => this.campaignService.getMyCampaigns()),
-      map(campaigns => campaigns || []),
+      map((campaigns) => campaigns || []),
+      shareReplay(1),
       takeUntil(this.destroy$)
     );
 
@@ -53,7 +62,6 @@ export class MyCampaignsComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
 
   protected trackById = (_: number, campaign: CampaignDto) => campaign.id;
 
@@ -76,22 +84,22 @@ export class MyCampaignsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.campaignService.closeCampaign(id)
+    this.campaignService
+      .closeCampaign(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
           this.reload$.next();
         },
-        error: (error) => {
-          console.error('Failed to close campaign:', error);
-        }
+        error: () => {
+          this.reload$.next();
+        },
       });
   }
 
   addReport(campaignId: string): void {
-    this.router.navigate(['/campaigns', campaignId], { 
-      queryParams: { action: 'add-report' } 
+    this.router.navigate(['/campaigns', campaignId], {
+      queryParams: { action: 'add-report' },
     });
   }
 }
-

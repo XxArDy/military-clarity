@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
-import { tap, catchError, switchMap, take, filter, map } from 'rxjs/operators';
+import { tap, catchError, switchMap, take, filter, map, share } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.models';
@@ -27,30 +27,24 @@ export class AuthService {
     this.getCurrentUser().subscribe({
       next: (user) => {
         if (user) {
-          console.log('[AuthService] User authenticated:', user.email);
           this.currentUserSubject.next(user);
         } else {
           this.currentUserSubject.next(null);
         }
       },
       error: (error) => {
-        console.error('[AuthService] Failed to get current user:', error.status, error.message);
         if (error.status !== 401) {
           this.currentUserSubject.next(null);
         } else {
-          console.log('[AuthService] Attempting to refresh token...');
           this.refreshToken().subscribe({
             next: (refreshed) => {
               if (refreshed) {
-                console.log('[AuthService] Token refreshed successfully');
                 this.currentUserSubject.next(refreshed);
               } else {
-                console.warn('[AuthService] Token refresh returned no user');
                 this.currentUserSubject.next(null);
               }
             },
-            error: (refreshError) => {
-              console.error('[AuthService] Token refresh failed:', refreshError);
+            error: () => {
               this.currentUserSubject.next(null);
             },
           });
@@ -157,7 +151,8 @@ export class AuthService {
           displayName: response.displayName,
           role: response.role,
         })),
-        catchError(this.handleError)
+        catchError(this.handleError),
+        share()
       );
   }
 
@@ -203,7 +198,6 @@ export class AuthService {
         catchError((error) => {
           this.isRefreshing = false;
           this.currentUserSubject.next(null);
-          console.error('[AuthService] Refresh token failed:', error);
           return throwError(() => error);
         }),
         switchMap((response) => of(response.user))

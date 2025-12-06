@@ -16,7 +16,7 @@ public class Campaign : AuditableEntity
     public DateTimeOffset? EndsAt { get; private set; }
     public CampaignStatus Status { get; private set; } = CampaignStatus.Draft;
     public decimal? MinimumRaffleAmount { get; private set; }
-    public string? CardNumber { get; private set; } // Картка для виведення коштів
+    public string? CardNumber { get; private set; }
 
     public Guid CreatorId { get; private set; }
 
@@ -64,7 +64,6 @@ public class Campaign : AuditableEntity
         if (CurrentAmount >= TargetAmount && Status == CampaignStatus.Active)
         {
             Status = CampaignStatus.Completed;
-            // Піднімаємо доменну подію для автоматичного розіграшу
             if (previousStatus == CampaignStatus.Active)
             {
                 RaiseDomainEvent(new CampaignCompletedEvent(Id, CurrentAmount, TargetAmount));

@@ -1,16 +1,16 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject, Observable, BehaviorSubject, combineLatest } from 'rxjs';
-import { map, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { AdminService, UserDto } from '../../core/services/admin.service';
+import { takeUntil, Subject, Observable } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { CampaignService, CampaignDto } from '../../core/services/campaign.service';
 import { ConfirmModalComponent } from '../../core/components/confirm-modal/confirm-modal.component';
 import { AdminUsersTableComponent } from './components/admin-users-table/admin-users-table.component';
 import { AdminCampaignsTableComponent } from './components/admin-campaigns-table/admin-campaigns-table.component';
+import { AdminFacadeService } from './services/admin-facade.service';
+
+type ConfirmAction = 'verifyUser' | 'blockUser' | 'unblockUser' | 'closeCampaign';
 
 @Component({
   selector: 'app-admin',
@@ -23,29 +23,29 @@ import { AdminCampaignsTableComponent } from './components/admin-campaigns-table
     AdminUsersTableComponent,
     AdminCampaignsTableComponent,
   ],
+  providers: [AdminFacadeService],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminComponent implements OnInit, OnDestroy {
-  private static readonly PAGE_SIZE = 10;
-  private readonly router: Router = inject(Router);
-  private readonly adminService: AdminService = inject(AdminService);
-  private readonly authService: AuthService = inject(AuthService);
-  private readonly campaignService: CampaignService = inject(CampaignService);
-  private readonly translate: TranslateService = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly facade = inject(AdminFacadeService);
+  private readonly translate = inject(TranslateService);
   private readonly destroy$ = new Subject<void>();
-  private readonly reload$ = new Subject<void>();
-  private readonly usersSearch$ = new BehaviorSubject<string>('');
-  private readonly campaignsSearch$ = new BehaviorSubject<string>('');
-  private readonly usersPage$ = new BehaviorSubject<number>(1);
-  private readonly campaignsPage$ = new BehaviorSubject<number>(1);
 
-  protected usersPaged$!: Observable<PagedResult<UserDto>>;
-  protected campaignsPaged$!: Observable<PagedResult<CampaignDto>>;
-  protected loading$!: Observable<boolean>;
+  protected readonly usersPaged$ = this.facade.usersPaged$;
+  protected readonly campaignsPaged$ = this.facade.campaignsPaged$;
+  protected readonly loading$ = this.facade.loading$;
+
   protected activeTab: 'users' | 'campaigns' = 'users';
   protected errorMessage = '';
-  protected confirmState: { open: boolean; action: ConfirmAction | null; targetId: string | null } = {
+  protected confirmState: {
+    open: boolean;
+    action: ConfirmAction | null;
+    targetId: string | null;
+  } = {
     open: false,
     action: null,
     targetId: null,
@@ -54,104 +54,11 @@ export class AdminComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {
       this.router.navigate(['/']);
-      return;
     }
-
-    const usersSource$ = this.reload$.pipe(
-      startWith(null),
-      switchMap(() => this.adminService.getAllUsers()),
-      map((users) => users || []),
-      takeUntil(this.destroy$)
-    );
-
-    const campaignsSource$ = this.reload$.pipe(
-      startWith(null),
-      switchMap(() => this.campaignService.getAllPaginated(1, 1000)),
-      map((response) => {
-        if (!response || !response.items) return [];
-        return Array.isArray(response.items) ? response.items : [];
-      }),
-      takeUntil(this.destroy$)
-    );
-
-    this.usersPaged$ = combineLatest([usersSource$, this.usersSearch$, this.usersPage$]).pipe(
-      map(([users, search, page]) => {
-        if (!Array.isArray(users)) {
-          return {
-            items: [],
-            page: 1,
-            totalPages: 1,
-            totalCount: 0,
-          };
-        }
-
-        const term = search.toLowerCase().trim();
-        const filtered = term
-          ? users.filter(
-              (u) =>
-                u.email?.toLowerCase().includes(term) ||
-                (u.displayName || '').toLowerCase().includes(term) ||
-                (u.role || '').toLowerCase().includes(term)
-            )
-          : users;
-
-        const totalCount = filtered.length;
-        const totalPages = Math.max(1, Math.ceil(totalCount / AdminComponent.PAGE_SIZE));
-        const safePage = Math.min(Math.max(page, 1), totalPages);
-        const startIndex = (safePage - 1) * AdminComponent.PAGE_SIZE;
-
-        return {
-          items: Array.isArray(filtered) ? filtered.slice(startIndex, startIndex + AdminComponent.PAGE_SIZE) : [],
-          page: safePage,
-          totalPages,
-          totalCount,
-        };
-      })
-    );
-
-    this.campaignsPaged$ = combineLatest([campaignsSource$, this.campaignsSearch$, this.campaignsPage$]).pipe(
-      map(([campaigns, search, page]) => {
-        if (!Array.isArray(campaigns)) {
-          return {
-            items: [],
-            page: 1,
-            totalPages: 1,
-            totalCount: 0,
-          };
-        }
-
-        const term = search.toLowerCase().trim();
-        const filtered = term
-          ? campaigns.filter(
-              (c) =>
-                c.title?.toLowerCase().includes(term) ||
-                (c.status || '').toLowerCase().includes(term) ||
-                (c.description || '').toLowerCase().includes(term)
-            )
-          : campaigns;
-
-        const totalCount = filtered.length;
-        const totalPages = Math.max(1, Math.ceil(totalCount / AdminComponent.PAGE_SIZE));
-        const safePage = Math.min(Math.max(page, 1), totalPages);
-        const startIndex = (safePage - 1) * AdminComponent.PAGE_SIZE;
-
-        return {
-          items: Array.isArray(filtered) ? filtered.slice(startIndex, startIndex + AdminComponent.PAGE_SIZE) : [],
-          page: safePage,
-          totalPages,
-          totalCount,
-        };
-      })
-    );
-
-    this.loading$ = this.usersPaged$.pipe(
-      map(() => false),
-      startWith(true),
-      takeUntil(this.destroy$)
-    );
   }
 
   ngOnDestroy(): void {
+    this.facade.destroy();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -161,21 +68,19 @@ export class AdminComponent implements OnInit, OnDestroy {
   }
 
   protected onUsersSearch(term: string): void {
-    this.usersSearch$.next(term);
-    this.usersPage$.next(1);
+    this.facade.setUsersSearch(term);
   }
 
   protected onCampaignsSearch(term: string): void {
-    this.campaignsSearch$.next(term);
-    this.campaignsPage$.next(1);
+    this.facade.setCampaignsSearch(term);
   }
 
   protected goToUsersPage(page: number): void {
-    this.usersPage$.next(page);
+    this.facade.goToUsersPage(page);
   }
 
   protected goToCampaignsPage(page: number): void {
-    this.campaignsPage$.next(page);
+    this.facade.goToCampaignsPage(page);
   }
 
   protected openConfirm(action: ConfirmAction, targetId: string): void {
@@ -194,16 +99,16 @@ export class AdminComponent implements OnInit, OnDestroy {
 
     switch (action) {
       case 'verifyUser':
-        this.verifyUser(targetId);
+        this.executeAction(() => this.facade.verifyUser(targetId), 'admin.errors.verifyUser');
         break;
       case 'blockUser':
-        this.blockUser(targetId);
+        this.executeAction(() => this.facade.blockUser(targetId), 'admin.errors.blockUser');
         break;
       case 'unblockUser':
-        this.unblockUser(targetId);
+        this.executeAction(() => this.facade.unblockUser(targetId), 'admin.errors.unblockUser');
         break;
       case 'closeCampaign':
-        this.closeCampaign(targetId);
+        this.executeAction(() => this.facade.closeCampaign(targetId), 'admin.errors.closeCampaign');
         break;
     }
   }
@@ -218,76 +123,24 @@ export class AdminComponent implements OnInit, OnDestroy {
     return `admin.confirm.${this.confirmState.action}.message`;
   }
 
-  protected verifyUser(userId: string): void {
-    this.errorMessage = '';
-
-    this.adminService
-      .verifyUser(userId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.reload$.next();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.handleError(error, 'admin.errors.verifyUser');
-        },
-      });
-  }
-
-  protected blockUser(userId: string): void {
-    this.errorMessage = '';
-
-    this.adminService
-      .blockUser(userId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.reload$.next();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.handleError(error, 'admin.errors.blockUser');
-        },
-      });
-  }
-
-  protected unblockUser(userId: string): void {
-    this.errorMessage = '';
-
-    this.adminService
-      .unblockUser(userId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.reload$.next();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.handleError(error, 'admin.errors.unblockUser');
-        },
-      });
-  }
-
-  protected closeCampaign(campaignId: string): void {
-    this.errorMessage = '';
-
-    this.adminService
-      .closeCampaign(campaignId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.reload$.next();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.handleError(error, 'admin.errors.closeCampaign');
-        },
-      });
-  }
-
   protected clearError(): void {
     this.errorMessage = '';
   }
 
-  protected trackByUserId = (_: number, user: UserDto) => user.id;
-  protected trackByCampaignId = (_: number, campaign: CampaignDto) => campaign.id;
+  private executeAction(action: () => Observable<any>, fallbackKey: string): void {
+    this.errorMessage = '';
+
+    action()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.facade.reload();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.handleError(error, fallbackKey);
+        },
+      });
+  }
 
   private handleError(error: HttpErrorResponse, fallbackKey: string): void {
     this.errorMessage =
@@ -295,13 +148,4 @@ export class AdminComponent implements OnInit, OnDestroy {
       this.translate.instant(fallbackKey) ||
       this.translate.instant('admin.errors.generic');
   }
-}
-
-type ConfirmAction = 'verifyUser' | 'blockUser' | 'unblockUser' | 'closeCampaign';
-
-interface PagedResult<T> {
-  items: T[];
-  page: number;
-  totalPages: number;
-  totalCount: number;
 }

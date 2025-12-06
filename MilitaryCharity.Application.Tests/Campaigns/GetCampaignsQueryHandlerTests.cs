@@ -49,6 +49,10 @@ public class GetCampaignsQueryHandlerTests
             "UAH",
             DateTimeOffset.UtcNow.AddDays(30));
 
+        var idProperty = typeof(Campaign).BaseType!.GetProperty("Id", 
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        idProperty?.SetValue(campaign, campaignId);
+
         var campaigns = new List<Campaign> { campaign }.AsQueryable().BuildMockDbSet();
         var donations = new List<Donation>().AsQueryable().BuildMockDbSet();
 

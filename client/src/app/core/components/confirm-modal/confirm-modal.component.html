@@ -1,5 +1,5 @@
+@if (open) {
 <div
-  *ngIf="open"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
   (click)="onCancel()"
 >
@@ -7,7 +7,7 @@
     class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-slate-200"
     (click)="$event.stopPropagation()"
   >
-    <h3 class="text-xl font-semibold text-brand.navy mb-2">
+    <h3 class="text-xl font-semibold text-brand-navy mb-2">
       {{ titleKey | translate }}
     </h3>
     <p class="text-sm text-slate-600 mb-4">
@@ -23,7 +23,7 @@
       </button>
       <button
         type="button"
-        class="rounded-xl bg-brand.navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand.navy/90 cursor-pointer"
+        class="rounded-xl text-white bg-brand-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand-navy/90 cursor-pointer"
         (click)="onConfirm()"
       >
         {{ 'admin.confirm.submit' | translate }}
@@ -31,4 +31,4 @@
     </div>
   </div>
 </div>
-
+}

@@ -1,48 +1,24 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, switchMap, startWith, Subject, EMPTY } from 'rxjs';
+import { Observable, map, switchMap, startWith, Subject, EMPTY, shareReplay, share } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 import { NotificationService } from './notification.service';
-
-export interface RafflePrizeDto {
-  id?: string;
-  name: string;
-  description?: string;
-  minimumAmount: number;
-  imageUrl?: string;
-}
-
-export interface PaginatedResponse<T> {
-  items: T[];
-  pageNumber: number;
-  totalPages: number;
-  totalCount: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-}
-
-export interface CampaignDto {
-  id: string;
-  title: string;
-  description: string;
-  targetAmount: number;
-  currentAmount: number;
-  currency: string;
-  status: string;
-  coverImageUrl?: string;
-  minimumRaffleAmount?: number;
-  rafflePrize?: RafflePrizeDto;
-  rafflePrizes?: RafflePrizeDto[];
-  creatorId?: string;
-  startsAt?: string;
-  endsAt?: string;
-  progressPercentage?: number;
-  prizeName?: string;
-  prizeDescription?: string;
-  donationCount?: number;
-  totalWithdrawn?: number;
-}
+import {
+  CreateCampaignFormData,
+  CreateCampaignRequest,
+  CreateCampaignResponse,
+  UpdateCampaignRequest,
+  RafflePrizeRequest,
+  AddReportRequest,
+  WithdrawFundsResponse,
+  CloseCampaignResponse,
+  UploadImageResponse,
+  RafflePrizeDto,
+  PaginatedResponse,
+  CampaignDto,
+  CampaignReportDto,
+} from '../models/campaign.models';
 
 @Injectable({
   providedIn: 'root',
@@ -54,22 +30,27 @@ export class CampaignService {
   readonly apiUrl = environment.apiBaseUrl;
 
   getAll(): Observable<CampaignDto[]> {
-    return this.http.get<CampaignDto[]>(`${this.apiUrl}/api/campaigns`);
+    return this.http.get<CampaignDto[]>(`${this.apiUrl}/api/campaigns`).pipe(share());
   }
 
   getAllPaginated(
     page: number = 1,
     pageSize: number = 10
   ): Observable<PaginatedResponse<CampaignDto>> {
-    return this.http.get<PaginatedResponse<CampaignDto>>(
-      `${this.apiUrl}/api/campaigns?page=${page}&pageSize=${pageSize}`
-    );
+    return this.http
+      .get<PaginatedResponse<CampaignDto>>(
+        `${this.apiUrl}/api/campaigns?page=${page}&pageSize=${pageSize}`
+      )
+      .pipe(share());
   }
 
   getById(id: string): Observable<CampaignDto> {
     return this.http
       .get<CampaignDto>(`${this.apiUrl}/api/campaigns/${id}`)
-      .pipe(map((campaign) => this.normalizeImageUrls(campaign)));
+      .pipe(
+        map((campaign) => this.normalizeImageUrls(campaign)),
+        share()
+      );
   }
 
   private normalizeImageUrls(campaign: CampaignDto): CampaignDto {
@@ -91,49 +72,22 @@ export class CampaignService {
   }
 
   getMyCampaigns(): Observable<CampaignDto[]> {
-    return this.http.get<CampaignDto[]>(`${this.apiUrl}/api/campaigns/my`, {
-      withCredentials: true,
-    });
+    return this.http
+      .get<CampaignDto[]>(`${this.apiUrl}/api/campaigns/my`, {
+        withCredentials: true,
+      })
+      .pipe(share());
   }
 
-  prepareCampaignData(formData: {
-    title: string;
-    description: string;
-    targetAmount: number;
-    currency: string;
-    coverImageUrl: string;
-    endsAt: string;
-    cardNumber: string;
-    raffles: Array<{
-      id?: string;
-      prizeName: string;
-      description: string;
-      minimumAmount: number;
-      imageUrl: string;
-    }>;
-  }): {
-    title: string;
-    description: string;
-    targetAmount: number;
-    currency: string;
-    coverImageUrl: string | null;
-    endsAt: string | null;
-    cardNumber: string | null;
-    raffles: Array<{
-      id?: string;
-      prizeName: string;
-      description: string | null;
-      minimumAmount: number;
-    }> | null;
-  } {
+  prepareCampaignData(formData: CreateCampaignFormData): CreateCampaignRequest {
     const endsAtDate = formData.endsAt ? new Date(formData.endsAt).toISOString() : null;
 
-    const rafflesData = formData.raffles.map((r) => ({
+    const rafflesData: RafflePrizeRequest[] = formData.raffles.map((r) => ({
       id: r.id,
       prizeName: r.prizeName,
-      description: r.description || null,
+      prizeDescription: r.description && r.description.trim().length > 0 ? r.description.trim() : null,
       minimumAmount: r.minimumAmount,
-      imageUrl: r.imageUrl || null,
+      imageUrl: r.imageUrl || undefined,
     }));
 
     return {
@@ -148,60 +102,28 @@ export class CampaignService {
     };
   }
 
-  createCampaign(data: {
-    title: string;
-    description: string;
-    targetAmount: number;
-    currency: string;
-    coverImageUrl: string | null;
-    endsAt: string | null;
-    cardNumber: string | null;
-    raffles: Array<{
-      id?: string;
-      prizeName: string;
-      description: string | null;
-      minimumAmount: number;
-      imageUrl?: string;
-    }> | null;
-  }): Observable<{ id: string }> {
-    return this.http.post<{ id: string }>(`${this.apiUrl}/api/campaigns`, data, {
+  createCampaign(data: CreateCampaignRequest): Observable<CreateCampaignResponse> {
+    return this.http.post<CreateCampaignResponse>(`${this.apiUrl}/api/campaigns`, data, {
       withCredentials: true,
     });
   }
 
-  updateCampaign(
-    campaignId: string,
-    data: {
-      title: string;
-      description: string;
-      targetAmount: number;
-      currency: string;
-      coverImageUrl: string | null;
-      endsAt: string | null;
-      cardNumber: string | null;
-      raffles: Array<{
-        prizeName: string;
-        description: string | null;
-        minimumAmount: number;
-        imageUrl?: string;
-      }> | null;
-    }
-  ): Observable<void> {
+  updateCampaign(campaignId: string, data: UpdateCampaignRequest): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/api/campaigns/${campaignId}`, data, {
       withCredentials: true,
     });
   }
 
-  uploadImage(file: File): Observable<{ url: string }> {
+  uploadImage(file: File): Observable<UploadImageResponse> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{ url: string }>(`${this.apiUrl}/api/upload/image`, formData, {
+    return this.http.post<UploadImageResponse>(`${this.apiUrl}/api/upload/image`, formData, {
       withCredentials: true,
     });
   }
 
-  closeCampaign(id: string): Observable<{ winnerParticipantId: string }> {
-    return this.http.post<{ winnerParticipantId: string }>(
+  closeCampaign(id: string): Observable<CloseCampaignResponse> {
+    return this.http.post<CloseCampaignResponse>(
       `${this.apiUrl}/api/campaigns/${id}/close`,
       {},
       {
@@ -261,7 +183,8 @@ export class CampaignService {
           ...report,
           imageUrl: report.imageUrl ? this.normalizeImageUrl(report.imageUrl) : undefined,
         }))
-      )
+      ),
+      share()
     );
   }
 
@@ -273,9 +196,11 @@ export class CampaignService {
       this.notificationService.joinCampaignGroup(campaignId);
     });
 
+    const initialCampaign$ = this.getById(campaignId).pipe(shareReplay(1));
+
     return reload$.pipe(
       startWith(null),
-      switchMap(() => this.getById(campaignId)),
+      switchMap(() => initialCampaign$),
       switchMap((result) => {
         if (!result) return [null];
 
@@ -295,7 +220,8 @@ export class CampaignService {
             return this.enrichCampaignWithProgress(result);
           })
         );
-      })
+      }),
+      shareReplay(1)
     );
   }
 
@@ -308,37 +234,19 @@ export class CampaignService {
     return url.startsWith('/') ? `${baseUrl}${url}` : `${baseUrl}/${url}`;
   }
 
-  withdrawFunds(campaignId: string, amount: number): Observable<{ withdrawalId: string }> {
-    return this.http.post<{ withdrawalId: string }>(
+  withdrawFunds(campaignId: string, amount: number): Observable<WithdrawFundsResponse> {
+    return this.http.post<WithdrawFundsResponse>(
       `${this.apiUrl}/api/campaigns/${campaignId}/withdraw`,
       { amount },
       { withCredentials: true }
     );
   }
 
-  addReport(
-    campaignId: string,
-    data: {
-      title: string;
-      description: string;
-      imageUrl?: string;
-      withdrawalId?: string;
-    }
-  ): Observable<{ id: string }> {
+  addReport(campaignId: string, data: AddReportRequest): Observable<{ id: string }> {
     return this.http.post<{ id: string }>(
       `${this.apiUrl}/api/campaigns/${campaignId}/reports`,
       data,
       { withCredentials: true }
     );
   }
-}
-
-export interface CampaignReportDto {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl?: string;
-  createdAt: string;
-  isRequired: boolean;
-  withdrawalId?: string;
 }

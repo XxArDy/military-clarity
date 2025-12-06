@@ -14,7 +14,6 @@ public sealed class HubNotificationPublisher(
 {
     public async Task PublishCampaignProgressAsync(Guid campaignId, decimal currentAmount, decimal targetAmount, CancellationToken cancellationToken = default)
     {
-        // Отримуємо кількість донатів
         int donationCount = 0;
         using (var scope = serviceScopeFactory.CreateScope())
         {

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import { CampaignDto } from '../../../../core/services/campaign.service';
+import { CampaignDto } from '../../../../core/models/campaign.models';
 import { PaginationComponent } from '../../../../core/components/pagination/pagination.component';
 import { CampaignStatusPipe } from '../../../../core/pipes/campaign-status.pipe';
 

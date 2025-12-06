@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MilitaryCharity.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c0714eeab5adf61ea78955760c7756acc74b35e4")]
 [assembly: System.Reflection.AssemblyProductAttribute("MilitaryCharity.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MilitaryCharity.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

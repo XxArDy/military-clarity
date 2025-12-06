@@ -1,8 +1,5 @@
 import { TranslateService } from '@ngx-translate/core';
 
-/**
- * Translates authentication error messages from backend to user-friendly localized messages
- */
 export function translateAuthError(error: string, translateService: TranslateService): string {
   const lowerError = error.toLowerCase();
 

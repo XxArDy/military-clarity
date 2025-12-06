@@ -12,8 +12,6 @@ export class CampaignStatusPipe implements PipeTransform {
     const statusStr = typeof status === 'number' ? this.getStatusString(status) : status;
     const key = `campaigns.status.${statusStr.toLowerCase()}`;
     const translated = this.translate.instant(key);
-    
-    // Якщо переклад не знайдено, повертаємо оригінальний статус
     return translated !== key ? translated : statusStr;
   }
 
@@ -28,4 +26,3 @@ export class CampaignStatusPipe implements PipeTransform {
     return statusMap[status] || 'Unknown';
   }
 }
-

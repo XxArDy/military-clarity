@@ -5,14 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CampaignService } from '../../../core/services/campaign.service';
 import { AuthService } from '../../../core/services/auth.service';
-
-interface RafflePrizeForm {
-  prizeName: string;
-  description: string;
-  minimumAmount: number;
-  imageUrl: string;
-  imageFile: File | null;
-}
+import { RafflePrizeForm } from '../../../core/models/campaign.models';
 
 @Component({
   selector: 'app-create-campaign-modal',

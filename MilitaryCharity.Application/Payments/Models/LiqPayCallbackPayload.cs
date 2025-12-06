@@ -54,7 +54,6 @@ public sealed class PaymentIdConverter : JsonConverter<string?>
 
         if (reader.TokenType == JsonTokenType.Number)
         {
-            // Конвертуємо число в рядок
             if (reader.TryGetInt64(out var intValue))
             {
                 return intValue.ToString();
@@ -93,7 +92,6 @@ public sealed class OrderIdConverter : JsonConverter<string>
 
         if (reader.TokenType == JsonTokenType.Number)
         {
-            // Конвертуємо число в рядок
             if (reader.TryGetInt64(out var intValue))
             {
                 return intValue.ToString();

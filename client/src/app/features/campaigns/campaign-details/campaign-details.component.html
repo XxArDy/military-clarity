@@ -1,240 +1,339 @@
 <div class="mx-auto max-w-4xl px-4 py-8">
   <button
     (click)="goBack()"
-    class="mb-6 flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-brand.navy transition-colors cursor-pointer"
+    class="mb-6 flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-brand-navy transition-colors cursor-pointer"
   >
     <span class="material-symbols-rounded text-lg">arrow_back</span>
     {{ 'common.back' | translate }}
   </button>
 
-  <div *ngIf="loading$ | async" class="text-center py-20">
+  @if (loading$ | async) {
+  <div class="text-center py-20">
     <p class="text-slate-600">{{ 'campaigns.loading' | translate }}</p>
   </div>
-
-  <ng-container *ngIf="campaign$ | async as campaign">
-    <div *ngIf="campaign" class="space-y-6">
-      <div class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
-        <div class="flex items-start justify-between gap-4">
-          <div class="flex-1">
-            <span class="text-xs font-semibold uppercase tracking-wide text-brand.navy/60">
-              {{ campaign.status | campaignStatus }}
-            </span>
-            <h1 class="mt-2 font-display text-3xl text-brand.navy md:text-4xl">
-              {{ campaign.title }}
-            </h1>
-            <p class="mt-4 text-base text-slate-600">
-              {{ campaign.description }}
-            </p>
-          </div>
-          <ng-container *ngIf="canEdit$ | async as canEdit">
-            <div *ngIf="canEdit" class="flex gap-2">
-              <button
-                *ngIf="campaign.status !== 'Closed' && campaign.status !== '3'"
-                (click)="editCampaign()"
-                class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
-              >
-                {{ 'campaigns.edit' | translate }}
-              </button>
-              <button
-                *ngIf="campaign.status !== 'Closed' && campaign.status !== '3'"
-                (click)="closeCampaign(campaign.id)"
-                class="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600 cursor-pointer"
-              >
-                {{ 'campaigns.close' | translate }}
-              </button>
-            </div>
-          </ng-container>
+  } @if (campaign$ | async; as campaign) { @if (campaign) {
+  <div class="space-y-6">
+    <div class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div class="flex-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-brand-navy/60">
+            {{ campaign.status | campaignStatus }}
+          </span>
+          <h1 class="mt-2 font-display text-3xl text-brand-navy md:text-4xl break-words">
+            {{ campaign.title }}
+          </h1>
+          <p class="mt-4 text-base text-slate-600">
+            {{ campaign.description }}
+          </p>
         </div>
-
-        <div *ngIf="campaign.coverImageUrl" class="mt-6">
-          <img
-            [src]="campaign.coverImageUrl"
-            [alt]="campaign.title"
-            class="h-64 w-full rounded-2xl object-cover"
-          />
+        @if (canEdit$ | async; as canEdit) { @if (canEdit) {
+        <div class="flex gap-2 self-start md:self-auto">
+          @if (campaign.status !== 'Closed' && campaign.status !== '3') {
+          <button
+            (click)="editCampaign()"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+          >
+            {{ 'campaigns.edit' | translate }}
+          </button>
+          } @if (campaign.status !== 'Closed' && campaign.status !== '3') {
+          <button
+            (click)="closeCampaign(campaign.id)"
+            class="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600 cursor-pointer whitespace-nowrap"
+          >
+            {{ 'campaigns.close' | translate }}
+          </button>
+          }
         </div>
+        } }
       </div>
 
-      <app-campaign-progress [campaign]="campaign"></app-campaign-progress>
-      <div *ngIf="campaign.rafflePrizes && campaign.rafflePrizes.length > 0" class="rounded-3xl bg-brand.yellow/10 p-6 ring-1 ring-brand.yellow/20">
-        <h3 class="text-lg font-semibold text-brand.navy mb-4">
-          {{ 'campaigns.raffle.title' | translate }} ({{ campaign.rafflePrizes.length }})
-        </h3>
-        <div class="space-y-4">
-          <div *ngFor="let raffle of campaign.rafflePrizes" class="rounded-xl bg-white p-4">
-            <div class="flex items-start justify-between gap-4">
-              <div *ngIf="raffle.imageUrl" class="flex-shrink-0">
-                <img [src]="raffle.imageUrl" [alt]="raffle.name" class="h-24 w-24 rounded-lg object-cover" />
-              </div>
-              <div class="flex-1">
-                <p class="font-semibold text-brand.navy">{{ raffle.name }}</p>
-                <p *ngIf="raffle.description" class="mt-2 text-sm text-slate-600">
-                  {{ raffle.description }}
-                </p>
-                <p class="mt-2 text-xs text-slate-500">
-                  {{ 'campaigns.raffle.minimumAmount' | translate:{ amount: raffle.minimumAmount | currency:campaign.currency:'symbol':'1.0-0' } }}
-                </p>
-              </div>
+      @if (campaign.coverImageUrl) {
+      <div class="mt-6 flex justify-center">
+        <img
+          [src]="campaign.coverImageUrl"
+          [alt]="campaign.title"
+          class="max-w-full max-h-[500px] rounded-2xl object-contain"
+        />
+      </div>
+      }
+    </div>
+
+    <app-campaign-progress [campaign]="campaign"></app-campaign-progress>
+    @if (campaign.rafflePrizes && campaign.rafflePrizes.length > 0) {
+    <div class="rounded-3xl bg-brand.yellow/10 p-6 ring-1 ring-brand.yellow/20">
+      <h3 class="text-lg font-semibold text-brand-navy mb-4">
+        {{ 'campaigns.raffle.title' | translate }} ({{ campaign.rafflePrizes.length }})
+      </h3>
+      <div class="space-y-4">
+        @for (raffle of campaign.rafflePrizes; track raffle.id) {
+        <div class="rounded-xl bg-white p-4">
+          <div class="flex items-start justify-between gap-4">
+            @if (raffle.imageUrl) {
+            <div class="flex-shrink-0">
+              <img
+                [src]="raffle.imageUrl"
+                [alt]="raffle.name"
+                class="h-24 w-24 rounded-lg object-cover"
+              />
+            </div>
+            }
+            <div class="flex-1">
+              <p class="font-semibold text-brand-navy">{{ raffle.name }}</p>
+              @if (raffle.description) {
+              <p class="mt-2 text-sm text-slate-600 whitespace-pre-line">
+                {{ raffle.description }}
+              </p>
+              }
+              <p class="mt-2 text-xs text-slate-500">
+                {{
+                  'campaigns.raffle.minimumAmount'
+                    | translate
+                      : {
+                          amount:
+                            raffle.minimumAmount | currency : campaign.currency : 'symbol' : '1.0-0'
+                        }
+                }}
+              </p>
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="flex flex-wrap gap-4">
-        <!-- Кнопка донату - тільки для активних зборів -->
-        <button
-          *ngIf="campaign.status !== 'Closed' && campaign.status !== '3'"
-          (click)="donate()"
-          class="flex-1 rounded-2xl bg-brand.navy px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand.navy/30 transition hover:bg-brand.navy/90 cursor-pointer"
-        >
-          {{ 'campaigns.donate' | translate }}
-        </button>
-        
-        <!-- Кнопки для закритих зборів - тільки для творця/адміна -->
-        <ng-container *ngIf="canEdit$ | async as canEdit">
-          <ng-container *ngIf="canEdit && (campaign.status === 'Closed' || campaign.status === '3')">
-            <button
-              (click)="showWithdrawModal = true"
-              class="flex-1 rounded-2xl bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-green-700 cursor-pointer"
-            >
-              {{ 'campaigns.withdraw' | translate }}
-            </button>
-            <button
-              (click)="showAddReportModal = true; selectedWithdrawalId = undefined"
-              class="flex-1 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-700 cursor-pointer"
-            >
-              {{ 'campaigns.addReport' | translate }}
-            </button>
-          </ng-container>
-        </ng-container>
-      </div>
-
-      <div class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
-        <h2 class="text-xl font-bold text-brand.navy mb-4">Звітність</h2>
-        <div *ngIf="reports$ | async as reports">
-          <div *ngIf="reports.length === 0" class="text-center py-8 text-slate-500">
-            Поки немає звітів
-          </div>
-          <div *ngFor="let report of reports" class="mb-6 rounded-xl border border-slate-200 p-4 bg-slate-50">
-            <div class="flex items-start justify-between mb-2">
-              <h3 class="font-semibold text-brand.navy">{{ report.title }}</h3>
-              <span *ngIf="report.isRequired" class="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded">
-                Обов'язковий
-              </span>
-            </div>
-            <p class="text-sm text-slate-600 mb-2">{{ report.description }}</p>
-            <img *ngIf="report.imageUrl" [src]="report.imageUrl" alt="Report image" class="mt-2 rounded-lg max-w-full h-auto object-cover" onerror="this.style.display='none'" />
-            <p class="text-xs text-slate-500 mt-2">
-              {{ report.createdAt | date:'dd.MM.yyyy HH:mm' }}
-            </p>
-          </div>
-        </div>
+        }
       </div>
     </div>
-  </ng-container>
+    }
 
-  <div *ngIf="!(loading$ | async) && !(campaign$ | async)" class="text-center py-20">
+    <div class="flex flex-wrap gap-4">
+      @if (canDonate$ | async) {
+      <button
+        (click)="donate()"
+        class="flex-1 rounded-2xl bg-brand-navy px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-navy/30 transition hover:bg-brand-navy/90 cursor-pointer"
+      >
+        {{ 'campaigns.donate' | translate }}
+      </button>
+      } @if (canWithdraw$ | async) {
+      <button
+        (click)="showWithdrawModal = true"
+        class="flex-1 rounded-2xl bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-green-700 cursor-pointer"
+      >
+        {{ 'campaigns.withdraw' | translate }}
+      </button>
+      } @if (canAddReport$ | async) {
+      <button
+        (click)="showAddReportModal = true; selectedWithdrawalId = undefined"
+        class="flex-1 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-700 cursor-pointer"
+      >
+        {{ 'campaigns.addReport' | translate }}
+      </button>
+      }
+    </div>
+
+    <div class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
+      <h2 class="text-xl font-bold text-brand-navy mb-4">Звітність</h2>
+      @if (reports$ | async; as reports) { @if (reports.length === 0) {
+      <div class="text-center py-8 text-slate-500">Поки немає звітів</div>
+      } @for (report of reports; track report.id) {
+      <div class="mb-6 rounded-xl border border-slate-200 p-4 bg-slate-50">
+        <div class="flex items-start justify-between mb-2">
+          <h3 class="font-semibold text-brand-navy">{{ report.title }}</h3>
+          @if (report.isRequired) {
+          <span class="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded"> Обов'язковий </span>
+          }
+        </div>
+        <p class="text-sm text-slate-600 mb-2">{{ report.description }}</p>
+        @if (report.imageUrl) {
+        <img
+          [src]="report.imageUrl"
+          alt="Report image"
+          class="mt-2 rounded-lg max-w-full h-auto object-cover"
+          onerror="this.style.display='none'"
+        />
+        }
+        <p class="text-xs text-slate-500 mt-2">
+          {{ report.createdAt | date : 'dd.MM.yyyy HH:mm' }}
+        </p>
+      </div>
+      } }
+    </div>
+  </div>
+  } } @if (!(loading$ | async) && !(campaign$ | async)) {
+  <div class="text-center py-20">
     <p class="text-slate-600">{{ 'campaigns.notFound' | translate }}</p>
   </div>
+  } @if (showDonateModal && (campaign$ | async); as campaign) { @if (campaign && campaign.status !==
+  'Closed' && campaign.status !== '3') {
+  <app-donate-modal
+    [campaign]="campaign"
+    (closeEvent)="closeDonateModal()"
+    (donationSuccess)="onDonationSuccess()"
+  ></app-donate-modal>
+  } } @if (showWithdrawModal && (campaign$ | async); as campaign) {
+  <div
+    class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+  >
+    <div
+      class="w-full max-w-md rounded-3xl bg-white shadow-2xl relative flex flex-col max-h-[90vh]"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex-shrink-0 px-6 pt-6 pb-4 border-b border-slate-200 bg-white rounded-t-3xl">
+        <h2 class="text-xl font-bold text-brand-navy">
+          {{ 'campaigns.withdrawModal.title' | translate }}
+        </h2>
+      </div>
 
-  <ng-container *ngIf="showDonateModal && (campaign$ | async) as campaign">
-    <app-donate-modal
-      *ngIf="campaign && campaign.status !== 'Closed' && campaign.status !== '3'"
-      [campaign]="campaign"
-      (closeEvent)="closeDonateModal()"
-      (donationSuccess)="onDonationSuccess()"
-    ></app-donate-modal>
-  </ng-container>
+      <div class="flex-1 overflow-y-auto px-6 py-4">
+        <form (ngSubmit)="withdrawFunds(campaign, withdrawAmount); $event.preventDefault()">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1">{{
+              'campaigns.withdrawModal.amount' | translate
+            }}</label>
+            <input
+              type="number"
+              [(ngModel)]="withdrawAmount"
+              name="withdrawAmount"
+              required
+              min="1"
+              [max]="getAvailableAmount(campaign)"
+              step="0.01"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            />
+            <p class="text-xs text-slate-500 mt-1">
+              {{ 'campaigns.withdrawModal.available' | translate }}:
+              {{ getAvailableAmount(campaign) | currency : campaign.currency }}
+            </p>
+          </div>
+        </form>
+      </div>
 
-  <div *ngIf="showWithdrawModal && (campaign$ | async) as campaign" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-      <h2 class="text-xl font-bold text-brand.navy mb-4">{{ 'campaigns.withdrawModal.title' | translate }}</h2>
-      <form (ngSubmit)="withdrawFunds(campaign.id, withdrawAmount); $event.preventDefault()">
-        <div class="mb-4">
-          <label class="block text-sm font-medium text-slate-700 mb-1">{{ 'campaigns.withdrawModal.amount' | translate }}</label>
-          <input
-            type="number"
-            [(ngModel)]="withdrawAmount"
-            name="withdrawAmount"
-            required
-            min="1"
-            [max]="campaign.currentAmount"
-            step="0.01"
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900"
-          />
-          <p class="text-xs text-slate-500 mt-1">{{ 'campaigns.withdrawModal.available' | translate }}: {{ campaign.currentAmount | currency:campaign.currency }}</p>
-        </div>
+      <div class="flex-shrink-0 px-6 pb-6 pt-4 border-t border-slate-200 bg-white rounded-b-3xl">
         <div class="flex gap-3">
-          <button type="button" (click)="showWithdrawModal = false" class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
+          <button
+            type="button"
+            (click)="showWithdrawModal = false"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+          >
             Скасувати
           </button>
-          <button type="submit" class="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold ">
+          <button
+            type="button"
+            (click)="withdrawFunds(campaign, withdrawAmount)"
+            class="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-green-700 cursor-pointer"
+          >
             {{ 'campaigns.withdrawModal.submit' | translate }}
           </button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
-
-  <div *ngIf="showAddReportModal && (campaign$ | async) as campaign" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <h2 class="text-xl font-bold text-brand.navy mb-4">{{ selectedWithdrawalId ? ('campaigns.reports.requiredAfterWithdraw' | translate) : ('campaigns.addReportModal.title' | translate) }}</h2>
-      <form (ngSubmit)="addReport(campaign.id, { title: reportTitle, description: reportDescription, imageUrl: reportImageUrl, withdrawalId: selectedWithdrawalId }); $event.preventDefault()">
-        <div class="mb-4">
-          <label class="block text-sm font-medium text-slate-700 mb-1">{{ 'campaigns.reports.title' | translate }} *</label>
-          <input
-            type="text"
-            [(ngModel)]="reportTitle"
-            name="reportTitle"
-            required
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900"
-          />
-        </div>
-        <div class="mb-4">
-          <label class="block text-sm font-medium text-slate-700 mb-1">{{ 'campaigns.reports.description' | translate }} *</label>
-          <textarea
-            [(ngModel)]="reportDescription"
-            name="reportDescription"
-            required
-            rows="4"
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900"
-          ></textarea>
-        </div>
-        <div class="mb-4">
-          <label class="block text-sm font-medium text-slate-700 mb-1">
-            {{ 'campaigns.reports.image' | translate }}
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            (change)="onReportImageSelected($event)"
-            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900"
-          />
-          <div *ngIf="reportImageUploading" class="mt-2 text-sm text-slate-600">
-            {{ 'campaigns.create.uploading' | translate }}...
-          </div>
-          <div *ngIf="reportImageUrl && !reportImageUploading" class="mt-2">
-            <img [src]="reportImageUrl" alt="Report image" class="max-w-full h-32 object-cover rounded-xl" />
-            <p class="text-xs text-slate-500 mt-1">{{ 'campaigns.create.uploaded' | translate }}</p>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <button type="button" (click)="showAddReportModal = false; selectedWithdrawalId = undefined" class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700">
-            Скасувати
-          </button>
-          <button type="submit" class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold ">
-            {{ 'campaigns.reports.submit' | translate }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
+  } @if (showEditModal && (campaign$ | async); as campaign) { @if (campaign) {
   <app-edit-campaign-modal
-    *ngIf="showEditModal && (campaign$ | async) as campaign"
     [campaign]="campaign"
     (closeEvent)="showEditModal = false"
     (updated)="onCampaignUpdated()"
   ></app-edit-campaign-modal>
-</div>
+  } } @if (showAddReportModal && (campaign$ | async); as campaign) {
+  <div
+    class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+  >
+    <div
+      class="w-full max-w-2xl rounded-3xl bg-white shadow-2xl relative flex flex-col max-h-[90vh]"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex-shrink-0 px-6 pt-6 pb-4 border-b border-slate-200 bg-white rounded-t-3xl">
+        <h2 class="text-xl font-bold text-brand-navy">
+          {{
+            selectedWithdrawalId
+              ? ('campaigns.reports.requiredAfterWithdraw' | translate)
+              : ('campaigns.addReportModal.title' | translate)
+          }}
+        </h2>
+      </div>
 
+      <div class="flex-1 overflow-y-auto px-6 py-4">
+        <form
+          id="reportForm"
+          (ngSubmit)="
+            addReport(campaign.id, {
+              title: reportTitle,
+              description: reportDescription,
+              imageUrl: reportImageUrl,
+              withdrawalId: selectedWithdrawalId
+            });
+            $event.preventDefault()
+          "
+        >
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >{{ 'campaigns.reports.title' | translate }} *</label
+            >
+            <input
+              type="text"
+              [(ngModel)]="reportTitle"
+              name="reportTitle"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1"
+              >{{ 'campaigns.reports.description' | translate }} *</label
+            >
+            <textarea
+              [(ngModel)]="reportDescription"
+              name="reportDescription"
+              required
+              rows="4"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            ></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-slate-700 mb-1">
+              {{ 'campaigns.reports.image' | translate }}
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onReportImageSelected($event)"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-slate-900 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
+            />
+            @if (reportImageUploading) {
+            <div class="mt-2 text-sm text-slate-600">
+              {{ 'campaigns.create.uploading' | translate }}...
+            </div>
+            } @if (reportImageUrl && !reportImageUploading) {
+            <div class="mt-2">
+              <img
+                [src]="reportImageUrl"
+                alt="Report image"
+                class="max-w-full h-32 object-cover rounded-xl"
+              />
+              <p class="text-xs text-slate-500 mt-1">
+                {{ 'campaigns.create.uploaded' | translate }}
+              </p>
+            </div>
+            }
+          </div>
+        </form>
+      </div>
+
+      <div class="flex-shrink-0 px-6 pb-6 pt-4 border-t border-slate-200 bg-white rounded-b-3xl">
+        <div class="flex gap-3">
+          <button
+            type="button"
+            (click)="showAddReportModal = false; selectedWithdrawalId = undefined"
+            class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+          >
+            Скасувати
+          </button>
+          <button
+            type="submit"
+            form="reportForm"
+            class="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-700 cursor-pointer"
+          >
+            {{ 'campaigns.reports.submit' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

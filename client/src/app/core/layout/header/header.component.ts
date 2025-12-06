@@ -1,5 +1,5 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { NgForOf, NgClass, NgIf, AsyncPipe } from '@angular/common';
+import { NgClass, AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,9 +15,16 @@ import { NotificationsComponent } from '../../components/notifications/notificat
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [TranslateModule, NgForOf, NgClass, NgIf, AsyncPipe, LoginModalComponent, CreateCampaignModalComponent, NotificationsComponent],
+  imports: [
+    TranslateModule,
+    NgClass,
+    AsyncPipe,
+    LoginModalComponent,
+    CreateCampaignModalComponent,
+    NotificationsComponent,
+  ],
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css']
+  styleUrls: ['./header.component.css'],
 })
 export class HeaderComponent implements OnInit {
   protected readonly languageService = inject(LanguageService);
@@ -33,31 +40,35 @@ export class HeaderComponent implements OnInit {
   protected readonly unreadCount$: Observable<number>;
   protected showLoginModal = false;
   protected showCreateCampaignModal = false;
+  protected isMobileMenuOpen = false;
 
   constructor() {
     this.winnerMessages$ = this.notificationService.winnerAlerts$.pipe(
-      map(alert => this.translate.instant('notifications.winner', {
-        prizeName: alert.prizeName,
-      })),
-      scan((messages: string[], message: string) => [message, ...messages].slice(0, 3), [] as string[]),
+      map((alert) =>
+        this.translate.instant('notifications.winner', {
+          prizeName: alert.prizeName,
+        })
+      ),
+      scan(
+        (messages: string[], message: string) => [message, ...messages].slice(0, 3),
+        [] as string[]
+      ),
       startWith([]),
       takeUntilDestroyed(this.destroyRef)
     );
 
     this.unreadCount$ = this.notificationService.notifications$.pipe(
-      map(notifications => notifications.filter(n => !n.isRead).length),
+      map((notifications) => notifications.filter((n) => !n.isRead).length),
       startWith(0),
       takeUntilDestroyed(this.destroyRef)
     );
   }
 
   ngOnInit(): void {
-    this.authService.currentUser$.pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(user => {
+    this.authService.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
       if (user) {
         this.notificationService.getUnreadNotifications(10).subscribe();
-        this.notificationService.registerUser(user.id).catch(console.error);
+        this.notificationService.registerUser(user.id).catch(() => {});
       }
     });
   }
@@ -67,16 +78,11 @@ export class HeaderComponent implements OnInit {
   }
 
   protected getSwitchPosition(): number {
-    // w-20 = 80px, p-1 = 4px padding on each side
-    // Each button is (80px - 8px) / 2 = 36px wide
-    // Circle is h-7 w-7 = 28px, centered in button
-    // Position: padding (4px) + (button width - circle width) / 2
-    const containerWidth = 80; // w-20
-    const padding = 4; // p-1
-    const buttonWidth = (containerWidth - padding * 2) / 2; // 36px
-    const circleWidth = 28; // h-7 w-7
-    const offset = padding + (buttonWidth - circleWidth) / 2; // 4 + (36-28)/2 = 8px
-    
+    const containerWidth = 80;
+    const padding = 4;
+    const buttonWidth = (containerWidth - padding * 2) / 2;
+    const circleWidth = 28;
+    const offset = padding + (buttonWidth - circleWidth) / 2;
     return this.currentLang() === 'uk' ? offset : offset + buttonWidth;
   }
 
@@ -99,16 +105,14 @@ export class HeaderComponent implements OnInit {
   protected trackByLang = (_: number, lang: string) => lang;
   protected trackByMessage = (_: number, message: string) => message;
 
-  protected markNotificationsAsRead(): void {
-  }
-
   protected onCampaignCreated(): void {
     this.showCreateCampaignModal = false;
     window.location.reload();
   }
 
   protected logout(): void {
-    this.authService.logout()
+    this.authService
+      .logout()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -116,8 +120,21 @@ export class HeaderComponent implements OnInit {
         },
         error: () => {
           this.router.navigate(['/']);
-        }
+        },
       });
   }
-}
 
+  protected toggleMobileMenu(): void {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+    if (this.isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  }
+
+  protected closeMobileMenu(): void {
+    this.isMobileMenuOpen = false;
+    document.body.style.overflow = '';
+  }
+}

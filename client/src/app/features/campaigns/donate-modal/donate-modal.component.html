@@ -1,6 +1,6 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" (click)="close()">
+  @if (!isCampaignClosed) {
   <div
-    *ngIf="!isCampaignClosed"
     class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-slate-200"
     (click)="$event.stopPropagation()"
   >
@@ -20,7 +20,7 @@
     <form (ngSubmit)="onSubmit()" class="space-y-4">
       <div class="rounded-xl bg-gradient-to-br from-brand-navy/5 to-brand-navy/10 p-4">
         <div class="mb-2 flex items-center justify-between text-sm">
-          <span class="font-semibold text-brand-navy">{{ 'campaigns.progress' | translate }}</span>
+          <span class="font-semibold text-brand-navy">{{ 'campaigns.currentProgress' | translate }}</span>
           <span class="font-bold text-brand-navy">{{ campaignProgress }}%</span>
         </div>
         <div class="mb-2 h-2 w-full overflow-hidden rounded-full bg-white/50">
@@ -43,23 +43,23 @@
           {{ 'donations.quickSelect' | translate }}
         </label>
         <div class="grid grid-cols-4 gap-2">
+          @for (predefAmount of predefinedAmounts; track predefAmount) {
           <button
-            *ngFor="let predefAmount of predefinedAmounts"
             type="button"
             (click)="selectAmount(predefAmount)"
             [class.bg-brand-navy]="amount === predefAmount"
-            [class.text-sky-500]="amount === predefAmount"
+            [class.text-white]="amount === predefAmount"
             [class.border-brand-navy]="amount === predefAmount"
             [class.text-brand-navy]="amount !== predefAmount"
-            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold transition hover:border-brand-navy hover:bg-brand-navy/5 cursor-pointer"
+            class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold transition hover:border-brand-navy cursor-pointer"
             [disabled]="loading"
           >
             {{ predefAmount }}
           </button>
+          }
         </div>
       </div>
 
-      <!-- Amount -->
       <div>
         <label class="mb-2 block text-sm font-semibold text-brand-navy">
           {{ 'donations.amount.label' | translate }}
@@ -102,7 +102,8 @@
         </label>
       </div>
 
-      <div *ngIf="!isAnonymous">
+      @if (!isAnonymous) {
+      <div>
         <label class="mb-2 block text-sm font-semibold text-brand-navy">
           {{ 'donations.email.label' | translate }}
         </label>
@@ -113,11 +114,13 @@
           [value]="payerEmail || currentUserEmail || ''"
           [placeholder]="'donations.email.placeholder' | translate"
           class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-brand-navy placeholder:text-slate-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-navy/20"
-          [disabled]="loading || isAuthenticated"
+          [readonly]="isAuthenticated"
+          [class.bg-slate-100]="isAuthenticated"
+          [disabled]="loading"
         />
       </div>
-
-      <div *ngIf="!isAnonymous">
+      } @if (!isAnonymous) {
+      <div>
         <label class="mb-2 block text-sm font-semibold text-brand-navy">
           {{ 'donations.name.label' | translate }}
           <span class="text-slate-400">({{ 'common.optional' | translate }})</span>
@@ -132,10 +135,11 @@
           [disabled]="loading"
         />
       </div>
-
-      <div *ngIf="error" class="rounded-xl bg-rose-50 p-3 text-sm text-rose-600">
+      } @if (error) {
+      <div class="rounded-xl bg-rose-50 p-3 text-sm text-rose-600">
         {{ error }}
       </div>
+      }
 
       <div class="flex gap-3 pt-4">
         <button
@@ -151,10 +155,14 @@
           class="flex-1 rounded-xl bg-brand-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-navy/90 cursor-pointer"
           [disabled]="loading"
         >
-          <span *ngIf="!loading">{{ 'donations.submit' | translate }}</span>
-          <span *ngIf="loading">{{ 'common.loading' | translate }}...</span>
+          @if (!loading) {
+          <span>{{ 'donations.submit' | translate }}</span>
+          } @if (loading) {
+          <span>{{ 'common.loading' | translate }}...</span>
+          }
         </button>
       </div>
     </form>
   </div>
+  }
 </div>

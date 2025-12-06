@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { NgZone } from '@angular/core';
-import { NotificationService, NotificationDto, CampaignProgressUpdate, WinnerAlert } from './notification.service';
+import { NotificationService } from './notification.service';
+import { NotificationDto, CampaignProgressUpdate, WinnerAlert } from '../models/notification.models';
 import { environment } from '../../../environments/environment';
 
 describe('NotificationService', () => {
@@ -12,7 +13,7 @@ describe('NotificationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [NotificationService, NgZone]
+      providers: [NotificationService]
     });
 
     service = TestBed.inject(NotificationService);
@@ -21,7 +22,10 @@ describe('NotificationService', () => {
   });
 
   afterEach(() => {
-    httpMock.verify();
+    if (httpMock) {
+      httpMock.verify();
+    }
+    TestBed.resetTestingModule();
   });
 
   it('should be created', () => {

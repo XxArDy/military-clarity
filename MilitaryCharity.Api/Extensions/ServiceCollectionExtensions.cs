@@ -12,7 +12,11 @@ public static class ServiceCollectionExtensions
         services.AddJwtAuthentication(configuration);
         services.AddCorsServices();
         services.AddSwaggerServices();
-        services.AddControllers();
+        services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+            });
         services.AddEndpointsApiExplorer();
 
         return services;
@@ -67,12 +71,6 @@ public static class ServiceCollectionExtensions
                 
                 OnAuthenticationFailed = context =>
                 {
-                    Console.WriteLine($"[JWT Bearer] Authentication Failed: {context.Exception.Message}");
-                    Console.WriteLine($"[JWT Bearer] Exception Type: {context.Exception.GetType().Name}");
-                    if (context.Exception.InnerException != null)
-                    {
-                        Console.WriteLine($"[JWT Bearer] Inner Exception: {context.Exception.InnerException.Message}");
-                    }
                     return Task.CompletedTask;
                 }
             };

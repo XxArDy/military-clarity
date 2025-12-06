@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { CampaignProgressComponent } from '../campaign-progress/campaign-progress.component';
+import { CampaignStatusPipe } from '../../../core/pipes/campaign-status.pipe';
 
 export interface CampaignCard {
   id: string;
@@ -14,12 +15,13 @@ export interface CampaignCard {
   minRaffleAmount?: number;
   badge?: string;
   tag?: string;
+  status?: string | number;
 }
 
 @Component({
   selector: 'app-campaign-card',
   standalone: true,
-  imports: [CommonModule, TranslateModule, CampaignProgressComponent],
+  imports: [CommonModule, TranslateModule, CampaignProgressComponent, CampaignStatusPipe],
   templateUrl: './campaign-card.component.html',
   styleUrls: ['./campaign-card.component.css']
 })
@@ -51,6 +53,10 @@ export class CampaignCardComponent {
     if (this.campaign.goal === 0) return 0;
     const percentage = (this.campaign.totalRaised / this.campaign.goal) * 100;
     return Math.min(100, Math.max(0, percentage));
+  }
+
+  getCampaignStatus(): string | number {
+    return this.campaign.status ?? this.campaign.tag ?? 'Active';
   }
 }
 

@@ -19,6 +19,7 @@ public sealed class WithdrawFundsCommandHandler(
         }
 
         var campaign = await dbContext.Campaigns
+            .Include(c => c.Withdrawals)
             .FirstOrDefaultAsync(c => c.Id == request.CampaignId, cancellationToken);
 
         if (campaign is null)
@@ -41,9 +42,12 @@ public sealed class WithdrawFundsCommandHandler(
             return Result<Guid>.Failure("Сума має бути більше нуля.");
         }
 
-        if (request.Amount > campaign.CurrentAmount)
+        var totalWithdrawn = campaign.Withdrawals.Sum(w => w.Amount);
+        var availableAmount = campaign.CurrentAmount - totalWithdrawn;
+
+        if (request.Amount > availableAmount)
         {
-            return Result<Guid>.Failure("Недостатньо коштів для виведення.");
+            return Result<Guid>.Failure($"Недостатньо коштів. Доступно: {availableAmount} {campaign.Currency}");
         }
 
         var withdrawal = Withdrawal.Create(
@@ -53,10 +57,6 @@ public sealed class WithdrawFundsCommandHandler(
             campaign.CardNumber);
 
         await dbContext.AddAsync(withdrawal, cancellationToken);
-
-        // НЕ зменшуємо поточну суму кампанії - показуємо зняті кошти окремо
-        // campaign.UpdateProgress(-request.Amount);
-        // dbContext.Update(campaign);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

@@ -2,15 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-
-export interface UserDto {
-  id: string;
-  email: string;
-  displayName?: string;
-  role: string;
-  isVerified: boolean;
-  createdAt: string;
-}
+import { UserDto } from '../models/admin.models';
 
 @Injectable({
   providedIn: 'root',

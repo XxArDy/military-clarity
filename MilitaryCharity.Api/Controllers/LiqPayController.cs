@@ -38,7 +38,6 @@ public sealed class LiqPayController(ISender sender, IConfiguration configuratio
     {
         logger.LogInformation("Result endpoint called. Method: {Method}", Request.Method);
 
-        // LiqPay може відправляти дані через POST (form data) або GET (query string)
         string? data = null;
         string? signature = null;
 
@@ -57,7 +56,6 @@ public sealed class LiqPayController(ISender sender, IConfiguration configuratio
                 !string.IsNullOrWhiteSpace(data), !string.IsNullOrWhiteSpace(signature));
         }
 
-        // Якщо дані є, обробляємо платіж
         if (!string.IsNullOrWhiteSpace(data) && !string.IsNullOrWhiteSpace(signature))
         {
             logger.LogInformation("Processing payment callback. Data length: {DataLength}", data.Length);
@@ -78,7 +76,6 @@ public sealed class LiqPayController(ISender sender, IConfiguration configuratio
                 !string.IsNullOrWhiteSpace(data), !string.IsNullOrWhiteSpace(signature));
         }
 
-        // Завжди робимо redirect на клієнт, щоб користувач не залишився на сторінці оплати
         var clientUrl = configuration["ClientApp:Url"] ?? "http://localhost:4200";
         return Redirect($"{clientUrl}/payment/result");
     }

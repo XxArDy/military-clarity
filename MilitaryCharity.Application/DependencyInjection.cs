@@ -20,7 +20,6 @@ public static class DependencyInjection
 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
-        // Реєструємо обробники доменних подій
         services.AddScoped<IDomainEventHandler<CampaignCompletedEvent>, Campaigns.EventHandlers.CampaignCompletedEventHandler>();
 
         return services;

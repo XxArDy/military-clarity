@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule, CurrencyPipe, DecimalPipe } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { CampaignService } from '../../../core/services/campaign.service';
-import { CampaignDto } from '../../../core/services/campaign.service';
+import { CampaignDto } from '../../../core/models/campaign.models';
 
 @Component({
   selector: 'app-campaign-progress',

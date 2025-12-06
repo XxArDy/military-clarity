@@ -3,18 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
-import { CampaignService, CampaignDto } from '../../../core/services/campaign.service';
+import { CampaignService } from '../../../core/services/campaign.service';
+import { CampaignDto } from '../../../core/models/campaign.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
-
-interface RafflePrizeForm {
-  id?: string;
-  prizeName: string;
-  description: string;
-  minimumAmount: number;
-  imageUrl: string;
-  imageFile: File | null;
-}
+import { RafflePrizeForm } from '../../../core/models/campaign.models';
 
 @Component({
   selector: 'app-edit-campaign-modal',
@@ -149,8 +142,7 @@ export class EditCampaignModalComponent implements OnInit, OnDestroy {
             : `${environment.apiBaseUrl}${result.url}`;
           raffle.imageFile = null;
         },
-        error: (err: any) => {
-          console.error('Failed to upload raffle image:', err);
+        error: () => {
           raffle.imageFile = null;
         },
       });

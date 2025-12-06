@@ -1,16 +1,13 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, CurrencyPipe, AsyncPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, Observable, EMPTY, combineLatest, of } from 'rxjs';
-import { takeUntil, switchMap, map, startWith } from 'rxjs/operators';
-import {
-  CampaignService,
-  CampaignDto,
-  CampaignReportDto,
-} from '../../../core/services/campaign.service';
+import { takeUntil, switchMap, map, startWith, shareReplay } from 'rxjs/operators';
+import { CampaignService } from '../../../core/services/campaign.service';
+import { CampaignDto, CampaignReportDto } from '../../../core/models/campaign.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { DonateModalComponent } from '../donate-modal/donate-modal.component';
 import { EditCampaignModalComponent } from '../edit-campaign-modal/edit-campaign-modal.component';
@@ -26,14 +23,15 @@ import { CampaignStatusPipe } from '../../../core/pipes/campaign-status.pipe';
     TranslateModule,
     AsyncPipe,
     DonateModalComponent,
+    EditCampaignModalComponent,
     FormsModule,
     DatePipe,
-    EditCampaignModalComponent,
     CampaignProgressComponent,
     CampaignStatusPipe,
   ],
   templateUrl: './campaign-details.component.html',
   styleUrls: ['./campaign-details.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CampaignDetailsComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -62,6 +60,20 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
   protected reportImageFile?: File;
   protected reportImageUploading = false;
 
+  get isCampaignClosed(): boolean {
+    const campaign = this.campaign$ ? (this.campaign$ as any).value : null;
+    return false;
+  }
+
+  getAvailableAmount(campaign: CampaignDto & { totalWithdrawn?: number }): number {
+    const totalWithdrawn = campaign.totalWithdrawn || 0;
+    return Math.max(0, campaign.currentAmount - totalWithdrawn);
+  }
+
+  protected canDonate$!: Observable<boolean>;
+  protected canWithdraw$!: Observable<boolean>;
+  protected canAddReport$!: Observable<boolean>;
+
   ngOnInit(): void {
     const campaignData$ = this.route.paramMap.pipe(
       switchMap((params) => {
@@ -72,6 +84,7 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
         }
         return this.campaignService.getCampaignWithUpdates(campaignId, this.reload$);
       }),
+      shareReplay(1),
       takeUntil(this.destroy$)
     );
 
@@ -89,6 +102,36 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
           return true;
         }
         return user.id === campaign.creatorId;
+      }),
+      takeUntil(this.destroy$)
+    );
+
+    this.canDonate$ = campaignData$.pipe(
+      map((campaign) => {
+        if (!campaign) return false;
+        return campaign.status !== 'Closed' && campaign.status !== '3';
+      }),
+      takeUntil(this.destroy$)
+    );
+
+    this.canWithdraw$ = combineLatest([
+      campaignData$,
+      this.authService.currentUser$.pipe(startWith(null)),
+    ]).pipe(
+      map(([campaign, user]) => {
+        if (!campaign || !user) return false;
+        return user.id === campaign.creatorId;
+      }),
+      takeUntil(this.destroy$)
+    );
+
+    this.canAddReport$ = combineLatest([
+      campaignData$,
+      this.authService.currentUser$.pipe(startWith(null)),
+    ]).pipe(
+      map(([campaign, user]) => {
+        if (!campaign || !user) return false;
+        return this.authService.isAdmin() || user.id === campaign.creatorId;
       }),
       takeUntil(this.destroy$)
     );
@@ -112,6 +155,7 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
         if (!campaignId) return of([]);
         return this.campaignService.getCampaignReports(campaignId);
       }),
+      shareReplay(1),
       takeUntil(this.destroy$)
     );
   }
@@ -146,8 +190,8 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
         next: () => {
           this.reload$.next();
         },
-        error: (error: HttpErrorResponse) => {
-          console.error('Failed to close campaign:', error);
+        error: () => {
+          this.reload$.next();
         },
       });
   }
@@ -164,9 +208,18 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
     this.showDonateModal = false;
   }
 
-  withdrawFunds(campaignId: string, amount: number): void {
+  withdrawFunds(campaign: CampaignDto & { totalWithdrawn?: number }, amount: number): void {
+    const available = this.getAvailableAmount(campaign);
+    if (amount > available) {
+      alert(
+        this.translate.instant('campaigns.errors.invalidAmount') ||
+          'Сума перевищує доступний залишок'
+      );
+      return;
+    }
+
     this.campaignService
-      .withdrawFunds(campaignId, amount)
+      .withdrawFunds(campaign.id, amount)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (result) => {
@@ -201,8 +254,7 @@ export class CampaignDetailsComponent implements OnInit, OnDestroy {
           this.reportImageUrl = result.url;
           this.reportImageUploading = false;
         },
-        error: (error: HttpErrorResponse) => {
-          console.error('Failed to upload image:', error);
+        error: () => {
           this.reportImageUploading = false;
           alert('Помилка завантаження зображення');
         },

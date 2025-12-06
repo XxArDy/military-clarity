@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { DonationService, CreateDonationRequest, LiqPayForm } from './donation.service';
+import { DonationService } from './donation.service';
+import { CreateDonationRequest, LiqPayForm } from '../models/donation.models';
 import { environment } from '../../../environments/environment';
 
 describe('DonationService', () => {
@@ -18,7 +19,10 @@ describe('DonationService', () => {
   });
 
   afterEach(() => {
-    httpMock.verify();
+    if (httpMock) {
+      httpMock.verify();
+    }
+    TestBed.resetTestingModule();
   });
 
   it('should be created', () => {

@@ -23,7 +23,6 @@ public static class WebApplicationExtensions
             app.UseHttpsRedirection();
         }
         
-        // Налаштування статичних файлів для wwwroot
         var wwwrootPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
         if (!Directory.Exists(wwwrootPath))
         {

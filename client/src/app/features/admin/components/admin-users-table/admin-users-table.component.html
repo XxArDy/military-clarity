@@ -1,94 +1,91 @@
 <div class="rounded-3xl bg-white/80 p-6 shadow-card ring-1 ring-slate-100">
-  <h2 class="text-xl font-bold text-brand.navy mb-4">{{ 'admin.users.title' | translate }}</h2>
+  <h2 class="text-xl font-bold text-brand-navy mb-4">{{ 'admin.users.title' | translate }}</h2>
 
-  <div *ngIf="usersPage.items.length > 0; else noUsers">
-    <div class="overflow-x-auto">
-      <table class="w-full">
-        <thead>
-          <tr class="border-b border-slate-200">
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
-              {{ 'admin.users.columns.email' | translate }}
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
-              {{ 'admin.users.columns.name' | translate }}
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
-              {{ 'admin.users.columns.role' | translate }}
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
-              {{ 'admin.users.columns.status' | translate }}
-            </th>
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
-              {{ 'admin.users.columns.actions' | translate }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            *ngFor="let user of usersPage.items; trackBy: trackByUserId"
-            class="border-b border-slate-100 hover:bg-slate-50"
-          >
-            <td class="px-4 py-3 text-sm text-slate-900">{{ user.email }}</td>
-            <td class="px-4 py-3 text-sm text-slate-600">{{ user.displayName || '-' }}</td>
-            <td class="px-4 py-3 text-sm text-slate-600">{{ user.role }}</td>
-            <td class="px-4 py-3 text-sm">
-              <span
-                [class.bg-green-100]="user.isVerified"
-                [class.text-green-700]="user.isVerified"
-                [class.bg-red-100]="!user.isVerified"
-                [class.text-red-700]="!user.isVerified"
-                class="px-2 py-1 rounded text-xs font-semibold"
+  @if (usersPage.items.length > 0) {
+  <div class="overflow-x-auto">
+    <table class="w-full">
+      <thead>
+        <tr class="border-b border-slate-200">
+          <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
+            {{ 'admin.users.columns.email' | translate }}
+          </th>
+          <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
+            {{ 'admin.users.columns.name' | translate }}
+          </th>
+          <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
+            {{ 'admin.users.columns.role' | translate }}
+          </th>
+          <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
+            {{ 'admin.users.columns.status' | translate }}
+          </th>
+          <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">
+            {{ 'admin.users.columns.actions' | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of usersPage.items; track user.id) {
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-4 py-3 text-sm text-slate-900">{{ user.email }}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">{{ user.displayName || '-' }}</td>
+          <td class="px-4 py-3 text-sm text-slate-600">{{ user.role }}</td>
+          <td class="px-4 py-3 text-sm">
+            <span
+              [class.bg-green-100]="user.isVerified"
+              [class.text-green-700]="user.isVerified"
+              [class.bg-red-100]="!user.isVerified"
+              [class.text-red-700]="!user.isVerified"
+              class="px-2 py-1 rounded text-xs font-semibold"
+            >
+              {{
+                user.isVerified
+                  ? ('admin.users.status.verified' | translate)
+                  : ('admin.users.status.unverified' | translate)
+              }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-sm">
+            <div class="flex gap-2">
+              @if (user.role !== 'Creator' && user.role !== 'Admin' && !user.isVerified) {
+              <button
+                (click)="onVerifyUser(user.id)"
+                class="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
               >
-                {{
-                  user.isVerified
-                    ? ('admin.users.status.verified' | translate)
-                    : ('admin.users.status.unverified' | translate)
-                }}
-              </span>
-            </td>
-            <td class="px-4 py-3 text-sm">
-              <div class="flex gap-2">
-                <button
-                  *ngIf="user.role !== 'Creator' && user.role !== 'Admin' && !user.isVerified"
-                  (click)="onVerifyUser(user.id)"
-                  class="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
-                >
-                  {{ 'admin.users.actions.verify' | translate }}
-                </button>
-                <button
-                  *ngIf="user.isVerified && user.role !== 'Admin'"
-                  (click)="onBlockUser(user.id)"
-                  class="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
-                >
-                  {{ 'admin.users.actions.block' | translate }}
-                </button>
-                <button
-                  *ngIf="!user.isVerified && user.role !== 'Admin' && user.role === 'Creator'"
-                  (click)="onUnblockUser(user.id)"
-                  class="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700 cursor-pointer"
-                >
-                  {{ 'admin.users.actions.unblock' | translate }}
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <app-pagination
-      [currentPage]="usersPage.page"
-      [totalPages]="usersPage.totalPages"
-      [totalCount]="usersPage.totalCount"
-      [showTotal]="false"
-      (pageChange)="onPageChange($event)"
-    ></app-pagination>
+                {{ 'admin.users.actions.verify' | translate }}
+              </button>
+              } @if (user.isVerified && user.role !== 'Admin') {
+              <button
+                (click)="onBlockUser(user.id)"
+                class="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+              >
+                {{ 'admin.users.actions.block' | translate }}
+              </button>
+              } @if (!user.isVerified && user.role !== 'Admin' && user.role === 'Creator') {
+              <button
+                (click)="onUnblockUser(user.id)"
+                class="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700 cursor-pointer"
+              >
+                {{ 'admin.users.actions.unblock' | translate }}
+              </button>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
   </div>
 
-  <ng-template #noUsers>
-    <div class="rounded-2xl bg-slate-50 px-4 py-6 text-center text-slate-600">
-      {{ 'admin.empty.users' | translate }}
-    </div>
-  </ng-template>
+  <app-pagination
+    [currentPage]="usersPage.page"
+    [totalPages]="usersPage.totalPages"
+    [totalCount]="usersPage.totalCount"
+    [showTotal]="false"
+    (pageChange)="onPageChange($event)"
+  ></app-pagination>
+  } @else {
+  <div class="rounded-2xl bg-slate-50 px-4 py-6 text-center text-slate-600">
+    {{ 'admin.empty.users' | translate }}
+  </div>
+  }
 </div>
-

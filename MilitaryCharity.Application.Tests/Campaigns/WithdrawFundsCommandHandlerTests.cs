@@ -78,8 +78,15 @@ public class WithdrawFundsCommandHandlerTests
             null,
             "1234567890");
 
+        var idProperty = typeof(Campaign).BaseType!.GetProperty("Id", 
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        idProperty?.SetValue(campaign, campaignId);
+
         var campaigns = new List<Campaign> { campaign }.AsQueryable().BuildMockDbSet();
+        var withdrawals = new List<Withdrawal>().AsQueryable().BuildMockDbSet();
+        
         dbContextMock.Setup(x => x.Campaigns).Returns(campaigns.Object);
+        dbContextMock.Setup(x => x.Withdrawals).Returns(withdrawals.Object);
         currentUserServiceMock.Setup(x => x.GetUserId()).Returns(userId);
 
         var handler = new WithdrawFundsCommandHandler(
@@ -116,11 +123,18 @@ public class WithdrawFundsCommandHandlerTests
             null,
             "1234567890");
 
+        var idProperty = typeof(Campaign).BaseType!.GetProperty("Id", 
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        idProperty?.SetValue(campaign, campaignId);
+
         // Set current amount to 5000
         campaign.UpdateProgress(5000);
 
         var campaigns = new List<Campaign> { campaign }.AsQueryable().BuildMockDbSet();
+        var withdrawals = new List<Withdrawal>().AsQueryable().BuildMockDbSet();
+        
         dbContextMock.Setup(x => x.Campaigns).Returns(campaigns.Object);
+        dbContextMock.Setup(x => x.Withdrawals).Returns(withdrawals.Object);
         currentUserServiceMock.Setup(x => x.GetUserId()).Returns(userId);
 
         var handler = new WithdrawFundsCommandHandler(

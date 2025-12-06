@@ -1,15 +1,13 @@
-<header
-  class="sticky top-0 z-20 backdrop-blur-md bg-white/95 border-b border-slate-200 shadow-sm"
->
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+<header class="sticky top-0 z-40 backdrop-blur-md bg-white/95 border-b border-slate-200 shadow-sm">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6 md:py-4">
     <div class="flex items-center gap-3 cursor-pointer" (click)="navigateToHome()">
       <div
-        class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand.navy font-semibold "
+        class="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-2xl text-white bg-brand-navy font-semibold shrink-0"
       >
         UA
       </div>
-      <div>
-        <h1 class="font-display text-lg font-bold text-slate-900" role="heading" aria-level="1">
+      <div class="hidden lg:block">
+        <h1 class="font-display text-lg font-bold text-slate-900 leading-tight">
           {{ 'header.title' | translate }}
         </h1>
         <p class="text-sm text-slate-600">
@@ -18,44 +16,44 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-6">
-      <button
-        (click)="navigateToCampaigns()"
-        class="hidden text-sm font-medium text-slate-700 hover:text-brand.navy cursor-pointer transition-colors md:block"
-        [attr.aria-label]="'header.nav.campaigns' | translate"
-      >
-        {{ 'header.nav.campaigns' | translate }}
-      </button>
-      <button
-        *ngIf="authService.isAuthenticated()"
-        (click)="navigateToMyCampaigns()"
-        class="hidden text-sm font-medium text-slate-700 hover:text-brand.navy cursor-pointer transition-colors md:block"
-        [attr.aria-label]="'header.nav.myCampaigns' | translate"
-      >
-        {{ 'header.nav.myCampaigns' | translate }}
-      </button>
-      <button
-        *ngIf="authService.isAdmin()"
-        (click)="navigateToAdmin()"
-        class="hidden text-sm font-medium text-slate-700 hover:text-brand.navy cursor-pointer transition-colors md:block"
-        [attr.aria-label]="'header.adminPanel' | translate"
-      >
-        {{ 'header.adminPanel' | translate }}
-      </button>
+    <div class="hidden lg:flex items-center gap-6">
+      <nav class="flex items-center gap-6">
+        <button
+          (click)="navigateToCampaigns()"
+          class="text-sm font-medium text-slate-700 hover:text-brand-navy cursor-pointer transition-colors"
+        >
+          {{ 'header.nav.campaigns' | translate }}
+        </button>
+        @if (authService.isAuthenticated()) {
+        <button
+          (click)="navigateToMyCampaigns()"
+          class="text-sm font-medium text-slate-700 hover:text-brand-navy cursor-pointer transition-colors"
+        >
+          {{ 'header.nav.myCampaigns' | translate }}
+        </button>
+        } @if (authService.isAdmin()) {
+        <button
+          (click)="navigateToAdmin()"
+          class="text-sm font-medium text-slate-700 hover:text-brand-navy cursor-pointer transition-colors"
+        >
+          {{ 'header.adminPanel' | translate }}
+        </button>
+        }
+      </nav>
 
-      <!-- Language Switch -->
+      <div class="h-6 w-px bg-slate-200"></div>
+
       <div class="relative flex items-center w-20 h-9 rounded-full bg-slate-200 p-1">
         <div
           class="absolute h-7 w-7 rounded-full bg-white shadow-md transition-all duration-300 ease-in-out z-10"
           [style.left.px]="getSwitchPosition()"
-        >
-        </div>
+        ></div>
         <button
           type="button"
           (click)="setLanguage('uk')"
           class="flex-1 h-full rounded-full transition-colors duration-200 relative z-20 cursor-pointer flex items-center justify-center"
           [ngClass]="{
-            'text-brand.navy font-semibold': currentLang() === 'uk',
+            'text-brand-navy font-semibold': currentLang() === 'uk',
             'text-slate-400': currentLang() !== 'uk'
           }"
         >
@@ -66,7 +64,7 @@
           (click)="setLanguage('en')"
           class="flex-1 h-full rounded-full transition-colors duration-200 relative z-20 cursor-pointer flex items-center justify-center"
           [ngClass]="{
-            'text-brand.navy font-semibold': currentLang() === 'en',
+            'text-brand-navy font-semibold': currentLang() === 'en',
             'text-slate-400': currentLang() !== 'en'
           }"
         >
@@ -74,48 +72,186 @@
         </button>
       </div>
 
-      <app-notifications *ngIf="authService.isAuthenticated()"></app-notifications>
-      <button
-        *ngIf="!authService.isAuthenticated()"
-        (click)="showLoginModal = true"
-        class="rounded-2xl bg-brand.navy px-4 py-2 text-sm font-semibold  shadow-lg shadow-brand.navy/30 transition hover:bg-brand.navy/90 cursor-pointer"
-        [attr.aria-label]="'header.login' | translate"
-      >
-        {{ 'header.login' | translate }}
-      </button>
-      <div *ngIf="authService.isAuthenticated()" class="flex items-center gap-3">
-        <span class="text-sm font-medium text-slate-900">{{
-          (authService.currentUser$ | async)?.displayName ||
-            (authService.currentUser$ | async)?.email
-        }}</span>
+      @if (authService.isAuthenticated()) {
+      <app-notifications></app-notifications>
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-medium text-slate-900 max-w-[150px] truncate">
+          {{
+            (authService.currentUser$ | async)?.displayName ||
+              (authService.currentUser$ | async)?.email
+          }}
+        </span>
         <button
           (click)="logout()"
-          class="rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 cursor-pointer"
-          [attr.aria-label]="'header.logout' | translate"
+          class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 cursor-pointer"
         >
           {{ 'header.logout' | translate }}
         </button>
       </div>
+      } @else {
+      <button
+        (click)="showLoginModal = true"
+        class="rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-navy/30 transition hover:bg-brand-navy/90 cursor-pointer"
+      >
+        {{ 'header.login' | translate }}
+      </button>
+      }
+    </div>
+
+    <div class="flex items-center gap-4 lg:hidden">
+      @if (authService.isAuthenticated()) {
+      <app-notifications></app-notifications>
+      }
+
+      <button
+        (click)="toggleMobileMenu()"
+        class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+        aria-label="Menu"
+      >
+        <span class="material-symbols-rounded text-3xl">menu</span>
+      </button>
     </div>
   </div>
 </header>
-<app-login-modal *ngIf="showLoginModal" (closeEvent)="showLoginModal = false" />
-<app-create-campaign-modal 
-  *ngIf="showCreateCampaignModal && (authService.isCreator() || authService.isAdmin())" 
+
+@if (isMobileMenuOpen) {
+<div class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+  <div
+    class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+    (click)="closeMobileMenu()"
+  ></div>
+
+  <div
+    class="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl p-6 overflow-y-auto flex flex-col"
+  >
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-3">
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-2xl text-white bg-brand-navy font-semibold"
+        >
+          UA
+        </div>
+        <span class="font-bold text-slate-900">Меню</span>
+      </div>
+      <button
+        (click)="closeMobileMenu()"
+        class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
+      >
+        <span class="material-symbols-rounded text-2xl">close</span>
+      </button>
+    </div>
+
+    <nav class="flex flex-col gap-2 mb-8">
+      <button
+        (click)="navigateToCampaigns(); closeMobileMenu()"
+        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-brand-navy transition-colors text-left font-medium"
+      >
+        <span class="material-symbols-rounded">campaign</span>
+        {{ 'header.nav.campaigns' | translate }}
+      </button>
+
+      @if (authService.isAuthenticated()) {
+      <button
+        (click)="navigateToMyCampaigns(); closeMobileMenu()"
+        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-brand-navy transition-colors text-left font-medium"
+      >
+        <span class="material-symbols-rounded">volunteer_activism</span>
+        {{ 'header.nav.myCampaigns' | translate }}
+      </button>
+      } @if (authService.isAdmin()) {
+      <button
+        (click)="navigateToAdmin(); closeMobileMenu()"
+        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-100 hover:text-brand-navy transition-colors text-left font-medium"
+      >
+        <span class="material-symbols-rounded">admin_panel_settings</span>
+        {{ 'header.adminPanel' | translate }}
+      </button>
+      }
+    </nav>
+
+    <div class="mt-auto space-y-6">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-50 rounded-xl">
+        <span class="text-sm font-medium text-slate-600">Мова / Language</span>
+        <div class="flex items-center gap-2">
+          <button
+            (click)="setLanguage('uk')"
+            [class.bg-white]="currentLang() === 'uk'"
+            [class.shadow-sm]="currentLang() === 'uk'"
+            [class.text-brand-navy]="currentLang() === 'uk'"
+            class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-500 transition-all"
+          >
+            UK
+          </button>
+          <button
+            (click)="setLanguage('en')"
+            [class.bg-white]="currentLang() === 'en'"
+            [class.shadow-sm]="currentLang() === 'en'"
+            [class.text-brand-navy]="currentLang() === 'en'"
+            class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-500 transition-all"
+          >
+            EN
+          </button>
+        </div>
+      </div>
+
+      @if (authService.isAuthenticated()) {
+      <div class="border-t border-slate-200 pt-6">
+        <div class="flex items-center gap-3 mb-4 px-2">
+          <div
+            class="h-10 w-10 rounded-full bg-brand-navy/10 flex items-center justify-center text-brand-navy font-bold"
+          >
+            {{
+              (
+                (authService.currentUser$ | async)?.displayName ||
+                (authService.currentUser$ | async)?.email
+              )
+                ?.charAt(0)
+                ?.toUpperCase()
+            }}
+          </div>
+          <div class="flex-1 overflow-hidden">
+            <p class="font-medium text-slate-900 truncate">
+              {{ (authService.currentUser$ | async)?.displayName }}
+            </p>
+            <p class="text-xs text-slate-500 truncate">
+              {{ (authService.currentUser$ | async)?.email }}
+            </p>
+          </div>
+        </div>
+        <button
+          (click)="logout(); closeMobileMenu()"
+          class="w-full flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+        >
+          <span class="material-symbols-rounded">logout</span>
+          {{ 'header.logout' | translate }}
+        </button>
+      </div>
+      } @else {
+      <button
+        (click)="showLoginModal = true; closeMobileMenu()"
+        class="w-full rounded-xl bg-brand-navy px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-navy/30 transition hover:bg-brand-navy/90 cursor-pointer"
+      >
+        {{ 'header.login' | translate }}
+      </button>
+      }
+    </div>
+  </div>
+</div>
+} @if (showLoginModal) {
+<app-login-modal (closeEvent)="showLoginModal = false" />
+} @if (showCreateCampaignModal && (authService.isCreator() || authService.isAdmin())) {
+<app-create-campaign-modal
   (closeEvent)="showCreateCampaignModal = false"
   (created)="onCampaignCreated()"
 />
-<ng-container *ngIf="(winnerMessages$ | async) as messages">
+} @if (winnerMessages$ | async; as messages) { @if (messages.length > 0) {
+<div class="fixed right-4 top-24 z-[60] flex max-w-xs flex-col gap-2">
+  @for (message of messages; track message) {
   <div
-    *ngIf="messages.length > 0"
-    class="fixed right-4 top-24 z-30 flex max-w-xs flex-col gap-2"
+    class="rounded-2xl bg-brand-navy/95 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-navy/40"
   >
-    <div
-      *ngFor="let message of messages; trackBy: trackByMessage"
-      class="rounded-2xl bg-brand.navy/95 px-4 py-3 text-sm font-semibold  shadow-lg shadow-brand.navy/40"
-    >
-      {{ message }}
-    </div>
+    {{ message }}
   </div>
-</ng-container>
-
+  }
+</div>
+} }

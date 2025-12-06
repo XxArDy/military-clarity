@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import { UserDto } from '../../../../core/services/admin.service';
+import { UserDto } from '../../../../core/models/admin.models';
 import { PaginationComponent } from '../../../../core/components/pagination/pagination.component';
 
 export interface PagedResult<T> {

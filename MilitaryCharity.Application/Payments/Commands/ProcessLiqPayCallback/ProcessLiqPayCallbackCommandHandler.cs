@@ -71,14 +71,12 @@ public sealed class ProcessLiqPayCallbackCommandHandler(
         var paymentReference = payload.PaymentId ?? payload.OrderId;
         logger.LogInformation("Payment reference: {PaymentReference}", paymentReference);
         
-        // Перевірка на дублікати платежів
         var existingDonation = await dbContext.Donations
             .FirstOrDefaultAsync(d => d.PaymentReference == paymentReference, cancellationToken);
         
         if (existingDonation is not null)
         {
             logger.LogInformation("Payment already processed. PaymentReference: {PaymentReference}", paymentReference);
-            // Платіж вже оброблено, повертаємо успіх
             return Result.Success();
         }
 
@@ -119,10 +117,7 @@ public sealed class ProcessLiqPayCallbackCommandHandler(
         
         await notificationPublisher.PublishCampaignProgressAsync(campaign.Id, campaign.CurrentAmount, campaign.TargetAmount, cancellationToken);
         
-        // Notify campaign creator
-        var donorName = metadata.IsAnonymous ? "Анонім" : "Благодійник"; // We could fetch user name if needed, but metadata has limited info. 
-        // Ideally metadata should have donor name if provided.
-        // Let's check if we can get donor name from User entity if userId is present.
+        var donorName = metadata.IsAnonymous ? "Анонім" : "Благодійник";
         
         if (metadata.UserId.HasValue)
         {

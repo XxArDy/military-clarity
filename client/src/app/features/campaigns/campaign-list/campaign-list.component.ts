@@ -1,19 +1,21 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { CurrencyPipe, NgForOf, NgIf, AsyncPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, combineLatest, of, EMPTY } from 'rxjs';
-import { map, startWith, switchMap, catchError } from 'rxjs/operators';
+import { map, startWith, switchMap, catchError, shareReplay } from 'rxjs/operators';
 import { NotificationService } from '../../../core/services/notification.service';
-import { CampaignService, CampaignDto } from '../../../core/services/campaign.service';
+import { CampaignService } from '../../../core/services/campaign.service';
+import { CampaignDto } from '../../../core/models/campaign.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { CampaignCardComponent, CampaignCard } from '../campaign-card/campaign-card.component';
+import { CampaignProgressUpdate } from '../../../core/models/notification.models';
 
 @Component({
   selector: 'app-campaign-list',
   standalone: true,
-  imports: [NgForOf, NgIf, TranslateModule, AsyncPipe, CampaignCardComponent],
+  imports: [TranslateModule, AsyncPipe, CampaignCardComponent],
   templateUrl: './campaign-list.component.html',
   styleUrls: ['./campaign-list.component.css'],
 })
@@ -27,7 +29,7 @@ export class CampaignListComponent implements OnInit {
   protected campaigns$!: Observable<CampaignCard[]>;
   protected loading$!: Observable<boolean>;
   protected currentPage = 1;
-  protected pageSize = 10;
+  protected pageSize = 6;
   protected totalPages = 1;
   protected totalCount = 0;
 
@@ -51,17 +53,15 @@ export class CampaignListComponent implements OnInit {
         });
         return of(campaigns);
       }),
-      catchError(() => {
-        console.error('Failed to load campaigns');
-        return of([] as CampaignCard[]);
-      })
+      catchError(() => of([] as CampaignCard[])),
+      shareReplay(1)
     );
 
     this.campaigns$ = combineLatest([
       initialCampaigns$,
-      this.notificationService.campaignUpdates$.pipe(startWith(null)),
+      this.notificationService.campaignUpdates$.pipe(startWith(null as CampaignProgressUpdate | null)),
     ]).pipe(
-      map(([campaigns, update]: [CampaignCard[], any]) => {
+      map(([campaigns, update]) => {
         if (update) {
           const campaign = campaigns.find((c: CampaignCard) => c.id === update.campaignId);
           if (campaign) {
@@ -95,9 +95,9 @@ export class CampaignListComponent implements OnInit {
       minRaffleAmount: dto.minimumRaffleAmount,
       badge: dto.rafflePrize?.name || dto.status,
       tag: dto.status,
+      status: dto.status,
     };
   }
-
 
   protected trackById = (_: number, campaign: CampaignCard) => campaign.id;
 

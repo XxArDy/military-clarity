@@ -1,5 +1,6 @@
 using MilitaryCharity.Application.Campaigns.Commands.CreateCampaign;
 using MilitaryCharity.Application.Common.Interfaces;
+using MilitaryCharity.Application.Tests.Helpers;
 using MilitaryCharity.Domain.Entities;
 using MilitaryCharity.Domain.Enums;
 using Moq;
@@ -14,7 +15,25 @@ public class CreateCampaignCommandHandlerTests
     {
         // Arrange
         var dbContextMock = new Mock<IApplicationDbContext>();
+        var currentUserServiceMock = new Mock<ICurrentUserService>();
         var storedEntities = new List<object>();
+
+        var creatorId = Guid.NewGuid();
+        var creator = User.Create(
+            "creator@test.com",
+            "hashedpassword",
+            UserRole.Creator,
+            "Test Creator");
+        creator.Verify();
+        
+        var idProperty = typeof(User).BaseType!.GetProperty("Id", 
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        idProperty?.SetValue(creator, creatorId);
+
+        var users = new List<User> { creator }.AsQueryable().BuildMockDbSet();
+        dbContextMock.Setup(x => x.Users).Returns(users.Object);
+
+        currentUserServiceMock.Setup(x => x.IsAdmin()).Returns(false);
 
         dbContextMock
             .Setup(x => x.AddAsync(It.IsAny<Campaign>(), It.IsAny<CancellationToken>()))
@@ -30,7 +49,9 @@ public class CreateCampaignCommandHandlerTests
             .Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
 
-        var handler = new CreateCampaignCommandHandler(dbContextMock.Object);
+        var handler = new CreateCampaignCommandHandler(
+            dbContextMock.Object,
+            currentUserServiceMock.Object);
 
         var raffles = new List<RafflePrizeData>
         {
@@ -38,7 +59,7 @@ public class CreateCampaignCommandHandlerTests
         };
 
         var command = new CreateCampaignCommand(
-            Guid.NewGuid(),
+            creatorId,
             "Support Recon Unit",
             "Provide drones and optics",
             100000,

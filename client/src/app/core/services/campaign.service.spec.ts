@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CampaignService, CampaignDto } from './campaign.service';
+import { CampaignService } from './campaign.service';
+import { CampaignDto } from '../models/campaign.models';
 import { AuthService } from './auth.service';
 import { of, BehaviorSubject, firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -19,6 +20,7 @@ describe('CampaignService', () => {
       currentUser$: currentUserSubject.asObservable()
     };
 
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -29,6 +31,13 @@ describe('CampaignService', () => {
 
     service = TestBed.inject(CampaignService);
     httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    if (httpMock) {
+      httpMock.verify();
+    }
+    TestBed.resetTestingModule();
   });
 
   afterEach(() => {

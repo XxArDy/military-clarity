@@ -55,6 +55,7 @@
     "loading": "Loading fundraisers...",
     "noCampaigns": "No fundraisers found",
     "notFound": "Fundraiser not found",
+    "currentProgress": "Current progress",
     "view": "View",
     "edit": "Edit",
     "editModal": {
@@ -165,7 +166,6 @@
   },
   "donations": {
     "title": "Make a Donation",
-    "quickSelect": "Quick Select Amount",
     "quickSelect": "Quick Select Amount",
     "amount": {
       "label": "Donation Amount",

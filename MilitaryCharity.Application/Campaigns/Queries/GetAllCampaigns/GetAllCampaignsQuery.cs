@@ -59,7 +59,7 @@ public sealed class GetAllCampaignsQueryHandler(
             c.CreatorId,
             donationCounts.GetValueOrDefault(c.Id, 0))).ToList();
 
-        return new PaginatedList<CampaignListItemDto>(items, totalCount, pageNumber, totalPages);
+        return new PaginatedList<CampaignListItemDto>(items, totalCount, pageNumber, pageSize);
     }
 }
 

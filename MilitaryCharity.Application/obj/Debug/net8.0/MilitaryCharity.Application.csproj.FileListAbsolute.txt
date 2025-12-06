@@ -13,3 +13,4 @@ D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCh
 D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\refint\MilitaryCharity.Application.dll
 D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.pdb
 D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\ref\MilitaryCharity.Application.dll
+D:\ХНТУ\курсач\MilitaryCharity.Application\obj\Debug\net8.0\MilitaryCharity.Application.sourcelink.json

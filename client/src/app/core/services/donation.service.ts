@@ -2,21 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-
-export interface CreateDonationRequest {
-  campaignId: string;
-  amount: number;
-  currency: string;
-  isAnonymous: boolean;
-  payerEmail?: string;
-  payerName?: string;
-}
-
-export interface LiqPayForm {
-  data: string;
-  signature: string;
-  checkoutUrl: string;
-}
+import { CreateDonationRequest, LiqPayForm } from '../models/donation.models';
 
 @Injectable({
   providedIn: 'root',

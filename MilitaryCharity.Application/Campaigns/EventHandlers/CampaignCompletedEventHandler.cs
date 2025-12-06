@@ -19,10 +19,9 @@ public sealed class CampaignCompletedEventHandler(
 
         if (campaign is null || !campaign.RafflePrizes.Any())
         {
-            return; // Немає розіграшів, нічого робити
+            return;
         }
 
-        // Проводимо розіграш для кожного призу
         foreach (var raffle in campaign.RafflePrizes)
         {
             var participants = campaign.RaffleParticipants
@@ -39,7 +38,6 @@ public sealed class CampaignCompletedEventHandler(
             winner.MarkAsWinner();
             raffle.SetWinner(winner.Id);
 
-            // Відправляємо сповіщення переможцю
             if (winner.UserId.HasValue)
             {
                 await notificationPublisher.PublishWinnerAsync(

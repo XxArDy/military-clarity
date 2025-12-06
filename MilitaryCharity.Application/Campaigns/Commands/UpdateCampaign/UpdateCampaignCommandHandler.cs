@@ -32,7 +32,6 @@ public sealed class UpdateCampaignCommandHandler(
             return Result.Failure("Ви не можете редагувати цей збір.");
         }
 
-        // Оновлюємо основні поля
         campaign.UpdateTitle(request.Title);
         campaign.UpdateDescription(request.Description);
         campaign.UpdateTargetAmount(request.TargetAmount);
@@ -41,15 +40,12 @@ public sealed class UpdateCampaignCommandHandler(
         campaign.UpdateCoverImage(request.CoverImageUrl);
         campaign.UpdateCardNumber(request.CardNumber);
 
-        // Оновлюємо розіграші
         if (request.Raffles is not null)
         {
-            // 1. Оновлюємо існуючі та додаємо нові
             foreach (var raffleData in request.Raffles)
             {
                 if (raffleData.Id.HasValue)
                 {
-                    // Спробуємо знайти існуючий розіграш
                     var existingRaffle = campaign.RafflePrizes
                         .FirstOrDefault(r => r.Id == raffleData.Id.Value);
 
@@ -64,7 +60,6 @@ public sealed class UpdateCampaignCommandHandler(
                 }
                 else
                 {
-                    // Це новий розіграш
                     var raffle = RafflePrize.Create(
                         campaign.Id,
                         raffleData.PrizeName,
@@ -75,7 +70,6 @@ public sealed class UpdateCampaignCommandHandler(
                 }
             }
 
-            // 2. Видаляємо ті, яких немає в запиті (і які можна видалити)
             var requestRaffleIds = request.Raffles
                 .Where(r => r.Id.HasValue)
                 .Select(r => r.Id.Value)

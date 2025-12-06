@@ -17,14 +17,20 @@ describe('AuthService', () => {
 
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
+    
+    const initReq = httpMock.match(`${environment.apiBaseUrl}/api/auth/me`);
+    initReq.forEach(req => req.flush(null, { status: 401, statusText: 'Unauthorized' }));
   });
 
   afterEach(() => {
     httpMock.verify();
+    TestBed.resetTestingModule();
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+    const req = httpMock.match(`${environment.apiBaseUrl}/api/auth/me`);
+    req.forEach(r => r.flush(null, { status: 401, statusText: 'Unauthorized' }));
   });
 
   describe('register', () => {

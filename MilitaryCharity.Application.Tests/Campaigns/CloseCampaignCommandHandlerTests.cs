@@ -56,9 +56,15 @@ public class CloseCampaignCommandHandlerTests
             "UAH",
             DateTimeOffset.UtcNow.AddDays(30));
 
+        var idProperty = typeof(Campaign).BaseType!.GetProperty("Id", 
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        idProperty?.SetValue(campaign, campaignId);
+
         var campaigns = new List<Campaign> { campaign }.AsQueryable().BuildMockDbSet();
+        var raffleParticipants = new List<RaffleParticipant>().AsQueryable().BuildMockDbSet();
 
         dbContextMock.Setup(x => x.Campaigns).Returns(campaigns.Object);
+        dbContextMock.Setup(x => x.RaffleParticipants).Returns(raffleParticipants.Object);
 
         var handler = new CloseCampaignCommandHandler(
             dbContextMock.Object,
